@@ -1530,7 +1530,7 @@
                                 </div>
 
 
-                                <div class="col-md-8">
+                                <div class="col-md-6">
 
                                     <label for="rt_leasee_address" class="form-label">
                                         Postal / Residential Address
@@ -1550,7 +1550,7 @@
                                 </div>
 
 
-                                <div class="col-md-4">
+                                <div class="col-md-6">
 
                                     <label for="rt_leasee_digital_address" class="form-label">
                                         Digital Address
@@ -1880,7 +1880,7 @@
                                 </div>
 
 
-                                <div class="col-md-4">
+                                <div class="col-md-6">
 
                                     <label for="rt_commencement_date" class="form-label">
                                         Commencement Date
@@ -1899,7 +1899,7 @@
                                 </div>
 
 
-                                <div class="col-md-4">
+                                <div class="col-md-6">
 
                                     <label for="rt_term" class="form-label">
                                         Lease Term
@@ -1929,7 +1929,7 @@
                                 </div>
 
 
-                                <div class="col-md-4">
+                                <div class="col-md-6">
 
                                     <label for="rt_expiry_date" class="form-label">
                                         Expiry Date
@@ -2477,7 +2477,7 @@
                                 </div>
 
 
-                                <div class="col-md-8">
+                                <div class="col-md-6">
 
                                     <label for="rt_e_leasee_address" class="form-label">
                                         Postal / Residential Address
@@ -2496,7 +2496,7 @@
                                 </div>
 
 
-                                <div class="col-md-4">
+                                <div class="col-md-6">
 
                                     <label for="rt_e_leasee_digital_address" class="form-label">
                                         Digital Address
@@ -2818,7 +2818,7 @@
                                 </div>
 
 
-                                <div class="col-md-4">
+                                <div class="col-md-6">
 
                                     <label for="rt_e_commencement_date" class="form-label">
                                         Commencement Date
@@ -2837,7 +2837,7 @@
                                 </div>
 
 
-                                <div class="col-md-2">
+                                <div class="col-md-6">
 
                                     <label for="rt_e_term" class="form-label">
                                         Lease Term
@@ -2916,7 +2916,7 @@
 
                             <div class="row g-3">
 
-                                <div class="col-md-4">
+                                <div class="col-md-6">
 
                                     <label for="rt_e_rent_category" class="form-label">
                                         Rent Category
@@ -2937,7 +2937,7 @@
                                 </div>
 
 
-                                <div class="col-md-4">
+                                <div class="col-md-6">
 
                                     <label for="rt_e_rent_review_clause" class="form-label">
                                         Rent Review Period
@@ -2966,7 +2966,7 @@
                                 </div>
 
 
-                                <div class="col-md-4">
+                                <div class="col-md-6">
 
                                     <div class="elis-money-field">
 
