@@ -4188,7 +4188,7 @@
                                     <div class="col-md-4">
                                         <div class="form-floating">
                                             <input type="date" class="form-control" id="rth_comm_date" 
-                                                   placeholder="Commencement Date" required />
+                                                   placeholder="Commencement Date" />
                                             <label for="rth_term">
                                                 Commencement Date <span class="text-danger">*</span>
                                             </label>
@@ -4206,7 +4206,7 @@
                                      <div class="col-md-4">
                                         <div class="form-floating">
                                             <input type="date" class="form-control" id="rth_consent_date" 
-                                                   placeholder="Consent Date" required />
+                                                   placeholder="Consent Date" />
                                             <label for="rth_term">
                                                 Consent Date <span class="text-danger">*</span>
                                             </label>

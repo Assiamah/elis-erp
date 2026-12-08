@@ -155,6 +155,108 @@ window.getGeoServerEndPoint = function getGeoServerEndPoint(url = document.locat
 
 	return link_url;
 }
+
+// ============================================================
+// ELIS GLOBAL DRAGGABLE MODALS
+// ============================================================
+
+$(document).on('mousedown', '.modal-header', function (e) {
+
+    // Only respond to the left mouse button
+    if (e.button !== 0) return;
+
+    // Do not interfere with buttons and form controls
+    if ($(e.target).closest(
+        'button, a, input, select, textarea, [data-bs-dismiss], [data-dismiss]'
+    ).length) {
+        return;
+    }
+
+    var $dialog = $(this).closest('.modal-dialog');
+
+    if (!$dialog.length) return;
+
+    var rect = $dialog[0].getBoundingClientRect();
+
+    var startX = e.clientX;
+    var startY = e.clientY;
+
+    var initialLeft = rect.left;
+    var initialTop = rect.top;
+
+    // Maintain the current modal width
+    $dialog.css({
+        position: 'fixed',
+        margin: '0',
+        left: initialLeft + 'px',
+        top: initialTop + 'px',
+        width: rect.width + 'px',
+        transform: 'none'
+    });
+
+    $('body').addClass('elis-modal-dragging');
+
+    $(document).off('.elisModalDrag');
+
+    $(document).on('mousemove.elisModalDrag', function (event) {
+
+        var left = initialLeft + event.clientX - startX;
+        var top = initialTop + event.clientY - startY;
+
+        // Prevent the modal from moving outside the screen
+        var maxLeft = Math.max(
+            0,
+            window.innerWidth - $dialog.outerWidth()
+        );
+
+        var maxTop = Math.max(
+            0,
+            window.innerHeight - $dialog.find('.modal-header').outerHeight()
+        );
+
+        left = Math.max(0, Math.min(left, maxLeft));
+        top = Math.max(0, Math.min(top, maxTop));
+
+        $dialog.css({
+            left: left + 'px',
+            top: top + 'px'
+        });
+
+    });
+
+    $(document).on('mouseup.elisModalDrag', function () {
+
+        $(document).off('.elisModalDrag');
+
+        $('body').removeClass('elis-modal-dragging');
+
+    });
+
+    e.preventDefault();
+
+});
+
+
+// ============================================================
+// RESET MODAL POSITION WHEN CLOSED
+// ============================================================
+
+$(document).on('hidden.bs.modal', '.modal', function () {
+
+    $(this).find('.modal-dialog').css({
+        position: '',
+        margin: '',
+        left: '',
+        top: '',
+        width: '',
+        transform: ''
+    });
+
+    $(document).off('.elisModalDrag');
+
+    $('body').removeClass('elis-modal-dragging');
+
+});
 </script>
 
 

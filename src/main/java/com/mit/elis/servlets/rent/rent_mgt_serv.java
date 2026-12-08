@@ -349,6 +349,7 @@ if (request_type.equals("select_prepare_rent_demand_notice_single_v1")) {
 				String rent_id = request.getParameter("rent_id");
 				String account_number = request.getParameter("account_number");
 				String lessee_name = request.getParameter("lessee_name");
+				String grantor_name = request.getParameter("grantor_name");
 				String address = request.getParameter("address");
 				String mobile_1 = request.getParameter("mobile_1");
 				String mobile = request.getParameter("mobile");
@@ -373,6 +374,7 @@ if (request_type.equals("select_prepare_rent_demand_notice_single_v1")) {
 				obj.put("rent_id", rent_id);
 				obj.put("account_number", account_number);
 				obj.put("lessee_name", lessee_name);
+				obj.put("grantor_name", grantor_name);
 				obj.put("address", address);
 				obj.put("mobile_1", mobile_1);
 				obj.put("mobile", mobile);

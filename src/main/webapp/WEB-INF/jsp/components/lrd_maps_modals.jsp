@@ -74,9 +74,15 @@
                                 <label class="form-label">Date Last Updated</label>
                                 <input type="text" class="form-control" id="lrd_ps_modified_date" readonly>
                             </div>
+                             <div class="col-md-6">
+                                <label class="form-label">Land Size(Acre(s))</label>
+                                <input type="text" class="form-control" id="lrd_ps_acreage" readonly>
+                            </div>
+                            
                         </div>
                     </div>
 
+                    
                     <!-- Right Column: Transactions & Encumbrances -->
                     <div class="col-lg-6">
                         <!-- Add Transaction Button -->

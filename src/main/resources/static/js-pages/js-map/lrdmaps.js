@@ -1220,279 +1220,402 @@ $(document).ready(function() {
     // ================================================================
     // MAP CLICK EVENT - Your existing code
     // ================================================================
-    lrd_map.on('click', function(evt) {
-        var viewResolution = lrd_map.getView().getResolution();
-        var viewProjection = lrd_map.getView().getProjection();
+    var lrdParcelSelection = 0;
+    var lrdMapClickSequence = 0;
 
-        if (lrd_click_type === 'MapClick') {
-            var coordinate = evt.coordinate;
-            console.log(coordinate);
-            
-            var url = lrd_parcel_lrd_dataSource.getGetFeatureInfoUrl(
-                evt.coordinate,
-                viewResolution,
-                viewProjection,
-                {
-                    'INFO_FORMAT': 'application/json',
-                    'propertyName': 'reference_number,locality,plotted_by,date_plott,checked_by,type_of_plotting,modified_by,modified_date',
-                    'FEATURE_COUNT': 50
-                }
-            );
+    function getLrdParcelId(feature) {
+        var id = String(feature.id == null ? '' : feature.id);
+        return id.substring(id.indexOf('.') + 1);
+    }
 
-            if (url) {
-                console.log(url);
-                $.ajax({
-                    type: "GET",
-                    url: url,
-                    cache: false,
-                    success: function(serviceresponse) {
-                        console.log('service response');
-                        console.log(serviceresponse);
-                        console.log('FEATURES');
-                        var feature = serviceresponse.features;
-                        console.log(serviceresponse.features);
-                        console.log('feature count');
-                        console.log(feature.length);
+    // Shared loader for direct map clicks and overlapping parcel buttons.
+    function openLrdParcelDetails(feature) {
+        if (!feature || !feature.properties || !getLrdParcelId(feature)) {
+            showToast('warning', 'Invalid parcel information.');
+            return;
+        }
+        var selection = ++lrdParcelSelection;
+        var props = feature.properties;
+        var parcel_uuid = getLrdParcelId(feature);
+        var $modal = $('#lrdparcelIndormation');
+        $('#coordinatelis_Table tbody').empty();
+        $('#lrd_btn_save_wkt').prop('disabled', true);
+        $modal.find('#lrd_ps_fid').val(parcel_uuid);
+        $.each(['reference_number', 'locality', 'plotted_by', 'date_plott',
+            'checked_by', 'type_of_plotting', 'modified_by', 'modified_date','acreage'], function(_, key) {
+            $modal.find('#lrd_ps_' + key).val(props[key] == null ? '' : props[key]);
+        });
+        if (window.bootstrap && typeof bootstrap.Modal === 'function') {
+            var modal = bootstrap.Modal.getInstance($modal[0]) || new bootstrap.Modal($modal[0]);
+            modal.show();
+        } else {
+            $modal.modal('show');
+        }
 
-                        var table = $('#lrd_more_than_one_parcel_Table');
-                        table.find("tbody tr").remove();
+        // Load transactions
+        var table = $('#lrd_transaction_dataTable');
+        table.find("tbody tr").remove();
+        table.append("<tr><td colspan='5' class='text-center'>Loading transactions...</td></tr>");
 
-                        if (feature.length > 1) {
-                            var features = feature;
-                            for (var i = 0, len = features.length; i < len; i++) {
-                                var props = features[i].properties;
-                                var iid = features[i].id;
-                                var words = iid.split('.');
-                                var parcel_uuid = words[1];
-                                console.log(parcel_uuid);
+        $.ajax({
+            type: "POST",
+            url: 'Maps',
+            data: {
+                request_type: 'load_lrd_transaction_details',
+                fid_fk: parcel_uuid
+            },
+            cache: false,
+            success: function(serviceresponse) {
+                if (selection !== lrdParcelSelection) return;
+                try {
+                    var json_p = typeof serviceresponse === 'object' ? serviceresponse : JSON.parse(serviceresponse);
+                    console.log('Transaction Details:', json_p);
+                    table.find("tbody tr").remove();
+                    
+                  
 
+                    if (json_p && json_p.data && Array.isArray(json_p.data)) {
+                        if (json_p.data.length === 0) {
+                            table.append("<tr><td colspan='5' class='text-center'>No transactions found</td></tr>");
+                        } else {
+                            $.each(json_p.data, function(index, item) {
                                 table.append(
-                                    "<tr><td>" + props.reference_number + 
-                                    "</td><td>" + props.locality + 
-                                    "</td><td>" + props.type_of_plotting + 
-                                    "</td>" +
-                                    '<td><p data-placement="top" data-toggle="tooltip" title="Details of Client">' +
-                                    '<button class="btn btn-success btn-circle btn-sm" data-title="Delete" data-toggle="modal" data-target="#lrdparcelIndormation" ' +
-                                    'data-parcel_uuid="' + parcel_uuid + '" ' +
-                                    'data-reference_number="' + props.reference_number + '" ' +
-                                    'data-locality="' + props.locality + '" ' +
-                                    'data-plotted_by="' + props.plotted_by + '" ' +
-                                    'data-date_plott="' + props.date_plott + '" ' +
-                                    'data-checked_by="' + props.checked_by + '" ' +
-                                    'data-type_of_plotting="' + props.type_of_plotting + '" ' +
-                                    'id="deletede"><span class="fas fa-check"></span></button></p> </td>' +
+                                    "<tr>" +
+                                        "<td>" + (item.applicant_name || 'N/A') + "</td>" +
+                                        "<td>" + (item.grantor_name || 'N/A') + "</td>" +
+                                        "<td>" + (item.certicate_number || 'N/A') + "</td>" +
+                                        "<td>" + (item.nature_of_instument || 'N/A') + "</td>" +
+                                        '<td><button class="btn btn-info btn-sm btn-details" ' +
+                                        'data-gid="' + (item.gid || '') + '" ' +
+                                        'data-applicant="' + (item.applicant_name || '') + '" ' +
+                                        'data-grantor="' + (item.grantor_name || '') + '" ' +
+                                        'data-certificate="' + (item.certicate_number || '') + '" ' +
+                                        'data-instrument="' + (item.nature_of_instument || '') + '" ' +
+                                        'data-date-reg="' + (item.date_of_registration || '') + '" ' +
+                                        'data-date-inst="' + (item.date_of_instument || '') + '" ' +
+                                        'data-volume="' + (item.volume || '') + '" ' +
+                                        'data-folio="' + (item.folio || '') + '" ' +
+                                        'data-consideration="' + (item.consideration || '') + '" ' +
+                                        'data-purpose="' + (item.purpose || '') + '" ' +
+                                        'data-term="' + (item.term || '') + '" ' +
+                                        'data-remarks="' + (item.remarks || '') + '" ' +
+                                        'data-type-reg="' + (item.type_of_registration || '') + '" ' +
+                                        'data-cc-number="' + (item.cc_number || '') + '" ' +
+                                        'data-job-number="' + (item.job_number || '') + '" ' +
+                                        'data-land-size="' + (item.land_size || '') + '" ' +
+                                        'data-encumbrance="' + (item.encumbrance || '') + '" ' +
+                                        'data-type-cert="' + (item.type_of_certificate || '') + '" ' +
+                                        'data-reg-number="' + (item.registered_number || '') + '" ' +
+                                        'data-type-instrument="' + (item.type_instrument || '') + '" ' +
+                                        'data-date-issued="' + (item.date_of_issued_cert_no || '') + '" ' +
+                                        'data-plan-number="' + (item.plan_number || '') + '" ' +
+                                        'data-modified-by="' + (item.modified_by || '') + '" ' +
+                                        'data-modified-date="' + (item.modified_date || '') + '" ' +
+                                        'title="View Details">' +
+                                        '<i class="fas fa-info-circle"></i> Details' +
+                                        '</button></td>' +
                                     "</tr>"
                                 );
-                            }
-                        } else {
-                            var table_bp = $('#coordinatelis_Table');
-                            table_bp.find("tbody tr").remove();
-                            $("#lrd_btn_save_wkt").prop("disabled", true);
-
-                            var feature1 = serviceresponse.features[0];
-                            if (feature1) {
-                                var props = feature1.properties;
-                                var spatial_id = feature1.id;
-                                var words = spatial_id.split('.');
-                                var parcel_uuid = words[1];
-                                console.log(parcel_uuid);
-
-                                $("#lrdparcelIndormation").modal('show');
-
-                                $('#lrdparcelIndormation #lrd_ps_fid').val(parcel_uuid);
-                                $('#lrdparcelIndormation #lrd_ps_reference_number').val(props.reference_number);
-                                $('#lrdparcelIndormation #lrd_ps_locality').val(props.locality);
-                                $('#lrdparcelIndormation #lrd_ps_plotted_by').val(props.plotted_by);
-                                $('#lrdparcelIndormation #lrd_ps_date_plott').val(props.date_plott);
-                                $('#lrdparcelIndormation #lrd_ps_checked_by').val(props.checked_by);
-                                $('#lrdparcelIndormation #lrd_ps_type_of_plotting').val(props.type_of_plotting);
-                                $('#lrdparcelIndormation #lrd_ps_modified_by').val(props.modified_by);
-                                $('#lrdparcelIndormation #lrd_ps_modified_date').val(props.modified_date);
-
-                                // Load transactions
-                                var table = $('#lrd_transaction_dataTable');
-                                table.find("tbody tr").remove();
-                                table.append("<tr><td colspan='5' class='text-center'>Loading transactions...</td></tr>");
-
-                                $.ajax({
-                                    type: "POST",
-                                    url: 'Maps',
-                                    data: {
-                                        request_type: 'load_lrd_transaction_details',
-                                        fid_fk: parcel_uuid
-                                    },
-                                    cache: false,
-                                    success: function(serviceresponse) {
-                                        try {
-                                            var json_p = typeof serviceresponse === 'object' ? serviceresponse : JSON.parse(serviceresponse);
-                                            console.log('Transaction Details:', json_p);
-                                            table.find("tbody tr").remove();
-                                            
-                                            if (json_p && json_p.data && Array.isArray(json_p.data)) {
-                                                if (json_p.data.length === 0) {
-                                                    table.append("<tr><td colspan='5' class='text-center'>No transactions found</td></tr>");
-                                                } else {
-                                                    $.each(json_p.data, function(index, item) {
-                                                        table.append(
-                                                            "<tr>" +
-                                                                "<td>" + (item.applicant_name || 'N/A') + "</td>" +
-                                                                "<td>" + (item.grantor_name || 'N/A') + "</td>" +
-                                                                "<td>" + (item.certicate_number || 'N/A') + "</td>" +
-                                                                "<td>" + (item.nature_of_instument || 'N/A') + "</td>" +
-                                                                '<td><button class="btn btn-info btn-sm btn-details" ' +
-                                                                'data-gid="' + (item.gid || '') + '" ' +
-                                                                'data-applicant="' + (item.applicant_name || '') + '" ' +
-                                                                'data-grantor="' + (item.grantor_name || '') + '" ' +
-                                                                'data-certificate="' + (item.certicate_number || '') + '" ' +
-                                                                'data-instrument="' + (item.nature_of_instument || '') + '" ' +
-                                                                'data-date-reg="' + (item.date_of_registration || '') + '" ' +
-                                                                'data-date-inst="' + (item.date_of_instument || '') + '" ' +
-                                                                'data-volume="' + (item.volume || '') + '" ' +
-                                                                'data-folio="' + (item.folio || '') + '" ' +
-                                                                'data-consideration="' + (item.consideration || '') + '" ' +
-                                                                'data-purpose="' + (item.purpose || '') + '" ' +
-                                                                'data-term="' + (item.term || '') + '" ' +
-                                                                'data-remarks="' + (item.remarks || '') + '" ' +
-                                                                'data-type-reg="' + (item.type_of_registration || '') + '" ' +
-                                                                'data-cc-number="' + (item.cc_number || '') + '" ' +
-                                                                'data-job-number="' + (item.job_number || '') + '" ' +
-                                                                'data-land-size="' + (item.land_size || '') + '" ' +
-                                                                'data-encumbrance="' + (item.encumbrance || '') + '" ' +
-                                                                'data-type-cert="' + (item.type_of_certificate || '') + '" ' +
-                                                                'data-reg-number="' + (item.registered_number || '') + '" ' +
-                                                                'data-type-instrument="' + (item.type_instrument || '') + '" ' +
-                                                                'data-date-issued="' + (item.date_of_issued_cert_no || '') + '" ' +
-                                                                'data-plan-number="' + (item.plan_number || '') + '" ' +
-                                                                'data-modified-by="' + (item.modified_by || '') + '" ' +
-                                                                'data-modified-date="' + (item.modified_date || '') + '" ' +
-                                                                'title="View Details">' +
-                                                                '<i class="fas fa-info-circle"></i> Details' +
-                                                                '</button></td>' +
-                                                            "</tr>"
-                                                        );
-                                                    });
-                                                }
-                                            }
-                                        } catch (error) {
-                                            console.error('Error processing transaction details:', error);
-                                            table.find("tbody tr").remove();
-                                            table.append("<tr><td colspan='5' class='text-center text-danger'>Error loading transactions</td></tr>");
-                                        }
-                                    },
-                                    error: function(xhr, status, error) {
-                                        console.error('AJAX Error - load_lrd_transaction_details:', error);
-                                        table.find("tbody tr").remove();
-                                        table.append("<tr><td colspan='5' class='text-center text-danger'>Failed to load transactions</td></tr>");
-                                    }
-                                });
-
-                                // Load memorials
-                                var table_encumbrance = $('#lrd_memorial_encumbrance_details_dataTable');
-                                table_encumbrance.find("tbody tr").remove();
-                                table_encumbrance.append("<tr><td colspan='5' class='text-center'>Loading memorials...</td></tr>");
-
-                                $.ajax({
-                                    type: "POST",
-                                    url: 'lrd_memorials_section_serv',
-                                    data: {
-                                        request_type: 'select_lrd_memorials_section_all_by_case_number',
-                                        case_number: props.reference_number
-                                    },
-                                    cache: false,
-                                    success: function(serviceresponse) {
-                                        try {
-                                            var json_p = typeof serviceresponse === 'object' ? serviceresponse : JSON.parse(serviceresponse);
-                                            table_encumbrance.find("tbody tr").remove();
-                                            
-                                            if (json_p && json_p.data && Array.isArray(json_p.data)) {
-                                                if (json_p.data.length === 0) {
-                                                    table_encumbrance.append("<tr><td colspan='5' class='text-center'>No memorials found</td></tr>");
-                                                } else {
-                                                    $.each(json_p.data, function(index, item) {
-                                                        table_encumbrance.append(
-                                                            "<tr>" +
-                                                                "<td>" + (item.m_registered_no || 'N/A') + "</td>" +
-                                                                "<td>" + (item.m_memorials || 'N/A') + "</td>" +
-                                                                "<td>" + (item.m_date_of_instrument || 'N/A') + "</td>" +
-                                                                "<td>" + (item.m_date_of_registration || 'N/A') + "</td>" +
-                                                                '<td><button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#lrdpEncumbranceModal" data-target-id="' + (item.case_number || '') + '"><i class="fas fa-info-circle"></i> Details</button></td>' +
-                                                            "</tr>"
-                                                        );
-                                                    });
-                                                }
-                                            }
-                                        } catch (error) {
-                                            console.error('Error processing memorials:', error);
-                                            table_encumbrance.find("tbody tr").remove();
-                                            table_encumbrance.append("<tr><td colspan='5' class='text-center text-danger'>Error loading memorials</td></tr>");
-                                        }
-                                    },
-                                    error: function(xhr, status, error) {
-                                        console.error('AJAX Error - select_lrd_memorials_section_all_by_case_number:', error);
-                                        table_encumbrance.find("tbody tr").remove();
-                                        table_encumbrance.append("<tr><td colspan='5' class='text-center text-danger'>Failed to load memorials</td></tr>");
-                                    }
-                                });
-
-                                // Load scanned documents
-                                var table_docs = $('#lrd_scanned_documents_dataTable');
-                                table_docs.find("tbody tr").remove();
-                                table_docs.append("<tr><td colspan='2' class='text-center'>Loading documents...</td></tr>");
-
-                                $.ajax({
-                                    type: "POST",
-                                    url: 'LoadLRDJackets',
-                                    data: {
-                                        request_type: 'load_lrd_jacket_certificate',
-                                        certificate_number: props.reference_number
-                                    },
-                                    cache: false,
-                                    success: function(serviceresponse) {
-                                        try {
-                                            var json_p = typeof serviceresponse === 'object' ? serviceresponse : JSON.parse(serviceresponse);
-                                            table_docs.find("tbody tr").remove();
-                                            
-                                            var dataArray = Array.isArray(json_p) ? json_p : (json_p && json_p.data ? json_p.data : []);
-                                            
-                                            if (dataArray.length === 0) {
-                                                table_docs.append("<tr><td colspan='2' class='text-center'>No documents found</td></tr>");
-                                            } else {
-                                                $.each(dataArray, function(index, item) {
-                                                    var docName = item.document_name || 'Unnamed';
-                                                    var docExt = item.document_extention || 'N/A';
-                                                    var docFile = item.document_file || '#';
-                                                    
-                                                    table_docs.append(
-                                                        "<tr>" +
-                                                            '<td><a class="link-post" href="' + docFile + '" target="_blank">' + docName + '</a></td>' +
-                                                            "<td>" + docExt + "</td>" +
-                                                        "</tr>"
-                                                    );
-                                                });
-                                            }
-                                        } catch (error) {
-                                            console.error('Error processing scanned documents:', error);
-                                            table_docs.find("tbody tr").remove();
-                                            table_docs.append("<tr><td colspan='2' class='text-center text-danger'>Error loading documents</td></tr>");
-                                        }
-                                    },
-                                    error: function(xhr, status, error) {
-                                        console.error('AJAX Error - load_lrd_jacket_certificate:', error);
-                                        table_docs.find("tbody tr").remove();
-                                        table_docs.append("<tr><td colspan='2' class='text-center text-danger'>Failed to load documents</td></tr>");
-                                    }
-                                });
-                            }
+                            });
                         }
-                    },
-                    failure: function(errormsg) {
-                        console.log(errormsg);
                     }
-                });
+  
+                    $("#lrd_btn_save_wkt").prop("disabled", true);
+                    $('#lrd_txt_wkt_polygon').val(json_p.wkt);
+                    lrd_pvlmd_searchLayer.setSource(new ol.source.Vector({
+                        features: (new ol.format.WKT()).readFeatures(json_p.wkt)
+                    }));
+                    
+                    lrd_view_e.fit(lrd_pvlmd_searchLayer.getSource().getExtent());
+                    lrd_map.getView().fit(lrd_pvlmd_searchLayer.getSource().getExtent(), {
+                        size: lrd_map.getSize(),
+                        maxZoom: 16
+                    });
+
+                } catch (error) {
+                    console.error('Error processing transaction details:', error);
+                    table.find("tbody tr").remove();
+                    table.append("<tr><td colspan='5' class='text-center text-danger'>Error loading transactions</td></tr>");
+                }
+            },
+            error: function(xhr, status, error) {
+                if (selection !== lrdParcelSelection) return;
+                console.error('AJAX Error - load_lrd_transaction_details:', error);
+                table.find("tbody tr").remove();
+                table.append("<tr><td colspan='5' class='text-center text-danger'>Failed to load transactions</td></tr>");
             }
-        }
+        });
+
+        // Load memorials
+        var table_encumbrance = $('#lrd_memorial_encumbrance_details_dataTable');
+        table_encumbrance.find("tbody tr").remove();
+        table_encumbrance.append("<tr><td colspan='5' class='text-center'>Loading memorials...</td></tr>");
+
+        $.ajax({
+            type: "POST",
+            url: 'lrd_memorials_section_serv',
+            data: {
+                request_type: 'select_lrd_memorials_section_all_by_case_number',
+                case_number: props.reference_number
+            },
+            cache: false,
+            success: function(serviceresponse) {
+                if (selection !== lrdParcelSelection) return;
+                try {
+                    var json_p = typeof serviceresponse === 'object' ? serviceresponse : JSON.parse(serviceresponse);
+                    table_encumbrance.find("tbody tr").remove();
+                    
+                    if (json_p && json_p.data && Array.isArray(json_p.data)) {
+                        if (json_p.data.length === 0) {
+                            table_encumbrance.append("<tr><td colspan='5' class='text-center'>No memorials found</td></tr>");
+                        } else {
+                            $.each(json_p.data, function(index, item) {
+                                table_encumbrance.append(
+                                    "<tr>" +
+                                        "<td>" + (item.m_registered_no || 'N/A') + "</td>" +
+                                        "<td>" + (item.m_memorials || 'N/A') + "</td>" +
+                                        "<td>" + (item.m_date_of_instrument || 'N/A') + "</td>" +
+                                        "<td>" + (item.m_date_of_registration || 'N/A') + "</td>" +
+                                        '<td><button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#lrdpEncumbranceModal" data-target-id="' + (item.case_number || '') + '"><i class="fas fa-info-circle"></i> Details</button></td>' +
+                                    "</tr>"
+                                );
+                            });
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error processing memorials:', error);
+                    table_encumbrance.find("tbody tr").remove();
+                    table_encumbrance.append("<tr><td colspan='5' class='text-center text-danger'>Error loading memorials</td></tr>");
+                }
+            },
+            error: function(xhr, status, error) {
+                if (selection !== lrdParcelSelection) return;
+                console.error('AJAX Error - select_lrd_memorials_section_all_by_case_number:', error);
+                table_encumbrance.find("tbody tr").remove();
+                table_encumbrance.append("<tr><td colspan='5' class='text-center text-danger'>Failed to load memorials</td></tr>");
+            }
+        });
+
+        // Load scanned documents
+        var table_docs = $('#lrd_scanned_documents_dataTable');
+        table_docs.find("tbody tr").remove();
+        table_docs.append("<tr><td colspan='2' class='text-center'>Loading documents...</td></tr>");
+
+        $.ajax({
+            type: "POST",
+            url: 'LoadLRDJackets',
+            data: {
+                request_type: 'load_lrd_jacket_certificate',
+                certificate_number: props.reference_number
+            },
+            cache: false,
+            success: function(serviceresponse) {
+                if (selection !== lrdParcelSelection) return;
+                try {
+                    var json_p = typeof serviceresponse === 'object' ? serviceresponse : JSON.parse(serviceresponse);
+                    table_docs.find("tbody tr").remove();
+                    
+                    var dataArray = Array.isArray(json_p) ? json_p : (json_p && json_p.data ? json_p.data : []);
+                    
+                    if (dataArray.length === 0) {
+                        table_docs.append("<tr><td colspan='2' class='text-center'>No documents found</td></tr>");
+                    } else {
+                        $.each(dataArray, function(index, item) {
+                            var docName = item.document_name || 'Unnamed';
+                            var docExt = item.document_extention || 'N/A';
+                            var docFile = item.document_file || '#';
+                            
+                            table_docs.append(
+                                "<tr>" +
+                                    '<td><a class="link-post" href="' + docFile + '" target="_blank">' + docName + '</a></td>' +
+                                    "<td>" + docExt + "</td>" +
+                                "</tr>"
+                            );
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error processing scanned documents:', error);
+                    table_docs.find("tbody tr").remove();
+                    table_docs.append("<tr><td colspan='2' class='text-center text-danger'>Error loading documents</td></tr>");
+                }
+            },
+            error: function(xhr, status, error) {
+                if (selection !== lrdParcelSelection) return;
+                console.error('AJAX Error - load_lrd_jacket_certificate:', error);
+                table_docs.find("tbody tr").remove();
+                table_docs.append("<tr><td colspan='2' class='text-center text-danger'>Failed to load documents</td></tr>");
+            }
+        });
+    }
+
+    // Delegated handler works for dynamically generated rows.
+    $(document).on('click.lrdParcelDetails', '#lrd_more_than_one_parcel_Table .btn-lrd-parcel-details', function(e) {
+        e.preventDefault();
+        openLrdParcelDetails($(this).data('parcelFeature'));
     });
 
+   // ================================================================
+// CHECK WHETHER DRAWING OR MEASUREMENT TOOLS ARE ACTIVE
+// ================================================================
+function isLrdMapInteractionActive() {
+
+    return (
+        (lrd_draw_interaction && lrd_draw_interaction.getActive()) ||
+        (lrd_modify_interaction && lrd_modify_interaction.getActive()) ||
+        (lrd_measure_interaction && lrd_measure_interaction.getActive())
+    );
+}
+
+
+// ================================================================
+// MAP CLICK EVENT - PARCEL IDENTIFICATION
+// ================================================================
+lrd_map.on('click', function(evt) {
+
+    // Prevent parcel identification during drawing,
+    // modification and measurement operations.
+    if (isLrdMapInteractionActive()) {
+        return;
+    }
+
+    // Only proceed in normal map click mode
+    if (lrd_click_type !== 'MapClick') {
+        return;
+    }
+
+    var sequence = ++lrdMapClickSequence;
+
+    var $tbody = $('#lrd_more_than_one_parcel_Table tbody').empty();
+
+    var view = lrd_map.getView();
+
+    var url = lrd_parcel_lrd_dataSource.getGetFeatureInfoUrl(
+        evt.coordinate,
+        view.getResolution(),
+        view.getProjection(),
+        {
+            'INFO_FORMAT': 'application/json',
+            'propertyName': 'reference_number,locality,plotted_by,date_plott,checked_by,type_of_plotting,modified_by,modified_date,acreage',
+            'FEATURE_COUNT': 50
+        }
+    );
+
+    if (!url) return;
+
+    $.ajax({
+        type: 'GET',
+        url: url,
+        cache: false,
+        dataType: 'json',
+
+        success: function(response) {
+
+            // Ignore outdated map click requests
+            if (sequence !== lrdMapClickSequence) {
+                return;
+            }
+
+            // Prevent pending requests from opening the modal
+            // after a drawing or measurement tool is activated
+            if (
+                isLrdMapInteractionActive() ||
+                lrd_click_type !== 'MapClick'
+            ) {
+                return;
+            }
+
+            var features = response && Array.isArray(response.features)
+                ? response.features
+                : [];
+
+            // ====================================================
+            // SINGLE PARCEL
+            // ====================================================
+            if (features.length === 1) {
+
+                openLrdParcelDetails(features[0]);
+
+            }
+
+            // ====================================================
+            // MULTIPLE OVERLAPPING PARCELS
+            // ====================================================
+            else if (features.length > 1) {
+
+                $.each(features, function(_, feature) {
+
+                    var props = feature.properties || {};
+
+                    var $row = $('<tr>');
+
+                    $.each(
+                        [
+                            'reference_number',
+                            'locality',
+                            'type_of_plotting'
+                        ],
+                        function(_, key) {
+
+                            $('<td>')
+                                .text(props[key] == null ? '' : props[key])
+                                .appendTo($row);
+
+                        }
+                    );
+
+                    var $button = $('<button>', {
+                        type: 'button',
+                        class: 'btn btn-success btn-sm btn-lrd-parcel-details',
+                        title: 'View Parcel Details'
+                    })
+                    .html('<i class="fas fa-info-circle"></i> Details')
+                    .data('parcelFeature', feature);
+
+                    $('<td>', {
+                        class: 'text-center'
+                    })
+                    .append($button)
+                    .appendTo($row);
+
+                    $tbody.append($row);
+
+                });
+
+            }
+
+        },
+
+        error: function(xhr, status, error) {
+
+            // Ignore outdated requests
+            if (sequence !== lrdMapClickSequence) {
+                return;
+            }
+
+            // Suppress notifications during digitisation
+            if (
+                isLrdMapInteractionActive() ||
+                lrd_click_type !== 'MapClick'
+            ) {
+                return;
+            }
+
+            if (status === 'abort') {
+                return;
+            }
+
+            console.error('LRD GetFeatureInfo failed:', error);
+
+            showToast(
+                'warning',
+                'Unable to retrieve parcel information.'
+            );
+
+        }
+
+    });
+
+});
     // ================================================================
     // REFRESH WKT BUTTON
     // ================================================================
@@ -1609,6 +1732,20 @@ $(document).ready(function() {
     $(document).on('click', '#btn_clear_summary', function() {
         clearSummaryPanel();
     });
+
+    // Clear transaction summary when parcel modal closes
+$('#lrdparcelIndormation').on('hidden.bs.modal', function () {
+    clearSummaryPanel();
+
+    console.log('Parcel modal closed. Transaction summary cleared.');
+});
+
+// Clear previous transaction summary before opening parcel modal
+$('#lrdparcelIndormation').on('show.bs.modal', function () {
+    clearSummaryPanel();
+
+    console.log('Parcel modal opened. Transaction summary reset.');
+});
 
     $(document).on('click', '#btn_refresh_summary', function() {
         var gid = $('#selected_transaction_gid').val();
@@ -2136,6 +2273,7 @@ $('#lrd_btn_search_by_certificate_number').on('click', function() {
     $('#lrdparcelIndormation #lrd_ps_date_plott').val('');
     $('#lrdparcelIndormation #lrd_ps_checked_by').val('');
     $('#lrdparcelIndormation #lrd_ps_type_of_plotting').val('');
+    $('#lrdparcelIndormation #lrd_ps_acreage').val('');
     $('#lrdparcelIndormation #lrd_td_reference_number').val('');
     
     var table = $('#lrd_transaction_dataTable');

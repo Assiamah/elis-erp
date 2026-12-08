@@ -4413,7 +4413,6 @@ $("#btn_upload_rent_data_file")
                         lessee_name: $("#rth_lessee_name").val(),
                         grantor_name: $("#rth_grantor_name").val(),
 
-
                         address: $("#rth_lessee_address").val(),
                         mobile_1: $("#rth_mobile_phone_2").val(),
                         mobile: $("#rth_mobile_phone_1").val(),

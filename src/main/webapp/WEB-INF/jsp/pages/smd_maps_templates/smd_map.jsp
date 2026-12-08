@@ -114,6 +114,7 @@
  </div>
 </div>
 
+<jsp:include page="smd_maps_modals.jsp" />
 <!-- Uses the application's existing Bootstrap 5 bundle; avoid loading it twice. -->
 <script>
 (function () {

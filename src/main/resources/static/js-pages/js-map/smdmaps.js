@@ -424,464 +424,115 @@ $(document)
 
 					smd_map.addLayer(smd_lc_searchLayer);
 smd_map.addLayer(smd_markers);
-					smd_map
-							.on(
-									'click',
-									function(evt) {
-
-										// $("#smdparcelinformation").modal();
-
-										// click_type= 'DrawClick'
-										var viewResolution = map.getView()
-												.getResolution();
-										var viewProjection = map.getView()
-												.getProjection();
-
-										if (lrd_click_type === 'DrawClick') {
-
-										}
-										if (lrd_click_type === 'MapClick') {
-
-											var coordinate = evt.coordinate;
-											console.log(coordinate);
-											// var viewResolution = *//** @type
-											// {number} *//*
-											// (view.getResolution());
-											// var viewResolution =
-											// (view.getResolution());
-											var url = smd_smd_current_dataSource
-													.getGetFeatureInfoUrl(
-															evt.coordinate,
-															viewResolution,
-															viewProjection,
-															{
-																'INFO_FORMAT' : 'application/json',
-																'propertyName' : 'reference_number,locality,plotted_by,date_plott,checked_by,type_of_plotting,acreage,status,parcel_identifier,modified_by,modified_date',
-																'FEATURE_COUNT' : 50
-															});
-
-											var thislayer = smd_smd_current_dataLayer
-													.getSource().getParams().LAYERS;
-											console.log(thislayer);
-											if (url) {
-												console.log(url);
-
-												var parser = new ol.format.GeoJSON();
-												var lookup = {};
-
-												$
-														.ajax({
-															type : "GET",
-															url : url,
-															cache : false,
-															beforeSend : function() {
-																// $('#district').html('<img
-																// src="img/loading.gif"
-																// alt=""
-																// width="24"
-																// height="24">');
-															},
-															success : function(
-																	serviceresponse) {
-
-																console
-																		.log('service response')
-																console
-																		.log(serviceresponse)
-																// var
-																// json_p
-																// =
-																// JSON.parse(serviceresponse);
-
-																// console.log(json_p)
-
-																console
-																		.log('FEATURES')
-
-																var feature = serviceresponse.features;
-																console
-																		.log(serviceresponse.features)
-																// var props =
-																// feature.properties;
-																console
-																		.log('feature count');
-
-																console
-																		.log(feature.length);
-																// console.log(feature);
-
-																if (feature.length > 1) {
-
-																	// var f1 =
-																	// Ext.JSON.decode(feature,
-																	// true);
-																	// var obj =
-																	// JSON
-																	// .parse(feature);
-																	// console
-																	// .log(obj);
-
-																	// var
-																	// geoObject
-																	// =
-																	// JSON.parse(conn.responseText);
-																	// var
-																	// features
-																	// = [];
-
-																	// features_data_array
-																	// = [];
-
-																	var table = $('#smd_more_than_one_parcel_Table');
-																	table
-																			.find(
-																					"tbody tr")
-																			.remove();
-
-																	var features = feature;
-																	for (var i = 0, len = features.length; i < len; i++) {
-																		var feat = features[i].properties;
-
-																		var props = features[i].properties;
-
-																		var iid = feat['id'] = features[i].id;
-																		var words = iid
-																				.split('.');
-																		// var
-																		// word0
-																		// =
-																		// words[0];
-																		var parcel_uuid = words[1];
-																		console
-																				.log(parcel_uuid);
-
-																		// feat['fid']
-																		// =
-																		// parcel_uuid;
-																		// features_data_array
-																		// .push(feat);
-
-																		table
-																				.append("<tr><td>"
-																						+ props.reference_number
-																						+ "</td><td>"
-																						+ props.locality
-																						+ "</td><td>"
-																						+ props.plotted_by
-
-																						+ "</td>"
-
-																						+ '<td><p data-placement="top" data-toggle="tooltip" title="Details of Client"><button class="btn btn-success btn-circle btn-sm" data-title="Delete" data-toggle="modal" data-target="#smdparcelinformation" '
-																						+ 'data-parcel_uuid="'
-																						+ parcel_uuid
-																						+ '" '
-																						+ 'data-reference_number="'
-																						+ props.reference_number
-																						+ '" '
-																						+ 'data-locality="'
-																						+ props.locality
-																						+ '" '
-																						+ 'data-plotted_by="'
-																						+ props.plotted_by
-																						+ '" '
-																						+ 'data-date_plott="'
-																						+ props.date_plott
-																						+ '" '
-																						+ 'data-checked_by="'
-																						+ props.checked_by
-																						+ '" '
-																						+ 'data-type_of_plotting="'
-																						+ props.type_of_plotting
-																						+ '" '
-																							+ 'data-modified_by="'
-																						+ props.modified_by
-																						+ '" '
-																						+ 'data-modified_date="'
-																						+ props.modified_date
-																						+ '" '
-																						+ 'data-acreage="'
-																						+ props.acreage
-																						+ '" id="deletede"><span class="fas fa-check"></span></button></p> </td>'
-
-																						+ "</tr>");
-
-																	}
-																	// console
-																	// .log(features_data_array);
-
-																} else {
-																	var feature1 = serviceresponse.features[0];
-																	if (feature1) {
-
-																		var props = feature1.properties;
-																		var spatial_id = feature1.id;
-																		// var
-																		// result_1
-																		// =
-																		// Ext.JSON.decode(conn.responseText,
-																		// true);
-																		// // #1
-																		// console.log(props);
-																		// console.log(spatial_id);
-																		// console.log(props.job_no);
-
-																		var words = spatial_id
-																				.split('.');
-
-																		// var
-																		// word0
-																		// =
-																		// words[0];
-
-																		var parcel_uuid = words[1];
-																		console
-																				.log(parcel_uuid);
-
-																		$(
-																				"#smdparcelinformation")
-																				.modal();
-
-																		$(
-																				'#smdparcelinformation #smd_gid_p')
-																				.val(
-																						parcel_uuid);
-
-																		$(
-																				'#smdparcelinformation #smd_ref_no')
-																				.val(
-																						props.reference_number);
-
-																		$(
-																				'#smdparcelinformation #smd_locality')
-																				.val(
-																						props.locality);
-
-																		$(
-																				'#smdparcelinformation #smd_plotted_by')
-																				.val(
-																						props.plotted_by);
-
-																		$(
-																				'#smdparcelinformation #smd_date_plott')
-																				.val(
-																						props.date_plott);
-
-																		$(
-																				'#smdparcelinformation #type_of_plotting')
-																				.val(
-																						props.type_of_plotting);
-
-																		$('#smdparcelinformation #acreage')
-																				.val(props.acreage);
-
-
-
-																		$('#smdparcelinformation #modified_by').val(props.modified_by);
-
-																		$('#smdparcelinformation #modified_date').val(props.modified_date);
-																		var table = $('#smd_transaction_dataTable');
-																		table
-																				.find(
-																						"tbody tr")
-																				.remove();
-																		$
-																				.ajax({
-																					type : "POST",
-																					url : 'Maps',
-																					data : {
-																						request_type : 'select_lc_spatial_objects_smd_transaction_by_fk',
-																						fid_fk : parcel_uuid
-																					},
-																					cache : false,
-																					beforeSend : function() {
-																						// $('#district').html('<img
-																						// src="img/loading.gif"
-																						// alt=""
-																						// width="24"
-																						// height="24">');
-																					},
-																					success : function(
-																							serviceresponse) {
-
-																						var json_p = JSON
-																								.parse(serviceresponse);
-																						console
-																								.log(json_p)
-
-																						/*
-																						 * $(
-																						 * '#lrd_txt_wkt_polygon')
-																						 * .val(
-																						 * json_p.wkt);
-																						 */
-
-																						$(
-																								json_p.data)
-																								.each(
-																										function() {
-
-																											table
-																													.append("<tr><td>"
-																															+ this.applicant_name
-																															+ "</td><td>"
-																															+ this.grantor_name
-																															+ "</td><td>"
-																															+ this.mul_claim
-																															+ "</td><td>"
-																															+ this.remarks
-																															+ "</td>"
-
-																															+ '<td><p data-placement="top" data-toggle="tooltip" title="Details"><button class="btn btn-info btn-icon-split" data-dismiss="modal" data-toggle="modal" href="#addsmdtransaction" data-target-id="'
-																															+ this.gid
-																															+ '"><span class="icon text-white-50"> <i class="fas fa-info-circle"></i></span><span class="text">Details</span></button></p></td>'
-
-																															+ "</tr>");
-																										});
-
-																					}
-																				});
-
-																		$
-																				.ajax({
-																					type : "POST",
-																					url : "Maps",
-																					data : {
-																						request_type : 'search_smd_parcel_wkt',
-																						parcel_id : parcel_uuid,
-																					},
-																					cache : false,
-
-																					success : function(
-																							jobdetails) {
-
-																						console
-																								.log(jobdetails);
-																						var json_p = JSON
-																								.parse(jobdetails);
-
-																						$(
-																								'#smd_bl_wkt_polygon')
-																								.val(
-																										json_p.data.polygon_wkt);
-
-																						smd_lc_searchLayer.setSource(new ol.source.Vector(
-																										{
-																											features : (new ol.format.WKT())
-																													.readFeatures(json_p.data.polygon_wkt)
-																										}));
-																						smd_lc_searchLayer
-																								.setSource(new ol.source.Vector(
-																										{
-																											features : (new ol.format.GeoJSON())
-																													.readFeatures(json_p.parcels)
-																										}));
-
-																						view.fit(smd_lc_searchLayer.getSource().getExtent());
-																						smd_map.getView().fit(smd_lc_searchLayer
-																												.getSource()
-																												.getExtent(),
-																										{size : map.getSize(),maxZoom : 16})
-
-																					}
-																				});
-
-																		var table_docs = $('#smd_scanned_documents_dataTable');
-																		table_docs
-																				.find(
-																						"tbody tr")
-																				.remove();
-																		$
-																				.ajax({
-																					type : "POST",
-																					url : 'LoadLRDJackets',
-																					data : {
-																						request_type : 'load_smd_jacket_certificate',
-																						certificate_number : props.reference_number
-																					},
-																					cache : false,
-																					beforeSend : function() {
-																						// $('#district').html('<img
-																						// src="img/loading.gif"
-																						// alt=""
-																						// width="24"
-																						// height="24">');
-																					},
-																					success : function(
-																							serviceresponse) {
-
-																						var json_p = JSON
-																								.parse(serviceresponse);
-																						console
-																								.log(json_p)
-
-																						$(
-																								json_p)
-																								.each(
-																										function() {
-
-																											/*
-																											 * table_docs
-																											 * .append("<tr><td>" +
-																											 * this.document_name + "</td><td>" +
-																											 * this.document_extention + "</td><td>" +
-																											 * this.document_file + "</td>" + '<td><p data-placement="top" data-toggle="tooltip" title="Open"><a
-																											 * href="teamServlet?document_path=' +
-																											 * this.document_file + '"
-																											 * target="_blank">link</a></p></td>' + "</tr>");
-																											 */
-
-																											table_docs
-																													.append("<tr>"
-
-																															+ '<td> <a class="link-post" href="'
-																															+ this.document_file
-																															+ '">'
-																															+ this.document_name
-																															+ '</a></td>'
-
-																															+ "<td>"
-																															+ this.document_extention
-																															+ "</td>"
-
-																															// +
-																															// '<td><p
-																															// data-placement="top"
-																															// data-toggle="tooltip"
-																															// title="Open"><a
-																															// href="teamServlet?document_path='+
-																															// this.document_file
-																															// +'"
-																															// target="_blank">link</a></p></td>'
-
-																															+ "</tr>");
-
-																										});
-
-																					}
-																				});
-
-																		// console.log('SPATIAL
-																		// ID'
-																		// +
-																		// parcel_uuid);
-
-																	}
-																}
-
-															},
-															failure : function(
-																	errormsg) {
-																// Ext.get(login.getEl()).unmask();
-																console
-																		.log(errormsg);
-															}
-														});
-
-											}
-											// }
-
-										}
-									});
+                    // Shared SMD parcel selection and detail loading.
+                    var smdClickVersion = 0, smdDetailVersion = 0, smdClickRequest;
+                    function smdEditingActive() {
+                        return lrd_click_type !== 'MapClick' || smd_map.getInteractions().getArray().some(function(i) {
+                            return i.getActive() && ((ol.interaction.Draw && i instanceof ol.interaction.Draw) ||
+                                (ol.interaction.Modify && i instanceof ol.interaction.Modify));
+                        });
+                    }
+                    function smdInvalidateClick() {
+                        ++smdClickVersion;
+                        if (smdClickRequest) smdClickRequest.abort();
+                    }
+                    function smdWatchInteraction(i) {
+                        if ((ol.interaction.Draw && i instanceof ol.interaction.Draw) ||
+                            (ol.interaction.Modify && i instanceof ol.interaction.Modify)) {
+                            if (i.getActive()) smdInvalidateClick();
+                            i.on('change:active', function() { if (i.getActive()) smdInvalidateClick(); });
+                        }
+                    }
+                    smd_map.getInteractions().forEach(smdWatchInteraction);
+                    smd_map.getInteractions().on('add', function(e) { smdWatchInteraction(e.element); });
+                    function smdShowModal(id, trigger) {
+                        var el = document.getElementById(id);
+                        if (window.bootstrap && bootstrap.Modal && bootstrap.Modal.getInstance) {
+                            (bootstrap.Modal.getInstance(el) || new bootstrap.Modal(el)).show(trigger);
+                        } else { $(el).modal('show', trigger); }
+                    }
+                    function smdClearParcel() {
+                        $('#smdparcelinformation').find('input, textarea').val('');
+                        $('#smd_transaction_dataTable tbody, #smd_scanned_documents_dataTable tbody').empty();
+                    }
+                    function smdLoadParcel(feature) {
+                        var props = feature.properties || {}, id = String(feature.id || '');
+                        var gid = id.indexOf('.') >= 0 ? id.slice(id.indexOf('.') + 1) : id;
+                        if (!gid) return;
+                        var version = ++smdDetailVersion;
+                        smdClearParcel();
+                        $('#coordinatelis_Table tbody').empty();
+                        $('#smd_bl_wkt_polygon').val('');
+                        if (smd_lc_searchLayer.getSource()) smd_lc_searchLayer.getSource().clear();
+                        var fields = {smd_gid_p:gid, smd_ref_no:props.reference_number, smd_locality:props.locality,
+                            smd_plotted_by:props.plotted_by, smd_date_plott:props.date_plott, type_of_plotting:props.type_of_plotting,
+                            acreage:props.acreage, modified_by:props.modified_by, modified_date:props.modified_date,
+                            smd_modified_by:props.modified_by, smd_modified_date:props.modified_date};
+                        $.each(fields, function(key,value) { $('#smdparcelinformation #' + key).val(value == null ? '' : value); });
+                        smdShowModal('smdparcelinformation');
+                        function load(url, data, callback) {
+                            $.ajax({type:'POST', url:url, data:data, dataType:'json', cache:false,
+                                success:function(result) { if (version === smdDetailVersion) callback(result); },
+                                error:function(xhr,status) { if (status !== 'abort' && version === smdDetailVersion) console.error('SMD parcel request failed', data.request_type, status); }
+                            });
+                        }
+                        load('Maps', {request_type:'select_lc_spatial_objects_smd_transaction_by_fk', fid_fk:gid}, function(result) {
+                            $.each(result && result.data || [], function(_, row) {
+                                var tr = $('<tr>');
+                                $.each(['applicant_name','grantor_name','mul_claim','remarks'], function(_, key) { tr.append($('<td>').text(row[key] == null ? '' : row[key])); });
+                                tr.append($('<td>').append($('<button type="button" class="btn btn-info btn-sm smd-transaction-details">Details</button>').attr('data-target-id',row.gid)));
+                                $('#smd_transaction_dataTable tbody').append(tr);
+                            });
+                        });
+                        load('Maps', {request_type:'search_smd_parcel_wkt', parcel_id:gid}, function(result) {
+                            var wkt = result && result.data && result.data.polygon_wkt;
+                            if (!wkt || smdEditingActive()) return;
+                            try {
+                                var features = new ol.format.WKT().readFeatures(wkt);
+                                if (!features.length) return;
+                                $('#smd_bl_wkt_polygon').val(wkt);
+                                smd_lc_searchLayer.setSource(new ol.source.Vector({features:features}));
+                                smd_map.getView().fit(smd_lc_searchLayer.getSource().getExtent(), {size:smd_map.getSize(),maxZoom:16});
+                            } catch(e) { console.error('Invalid SMD parcel WKT',e); }
+                        });
+                        load('LoadLRDJackets', {request_type:'load_smd_jacket_certificate', certificate_number:props.reference_number}, function(result) {
+                            $.each(Array.isArray(result) ? result : (result && result.data || []), function(_, row) {
+                                var link = $('<a class="link-post">').text(row.document_name || 'Document');
+                                var path = String(row.document_file || '');
+                                if (path && !/^\s*(javascript|data|vbscript):/i.test(path)) link.attr('href',path);
+                                $('#smd_scanned_documents_dataTable tbody').append($('<tr>').append($('<td>').append(link), $('<td>').text(row.document_extention || '')));
+                            });
+                        });
+                    }
+                    $(document).on('click.smdParcel', '#smd_more_than_one_parcel_Table .smd-parcel-details', function() {
+                        if (!smdEditingActive()) smdLoadParcel($(this).data('feature'));
+                    });
+                    $(document).on('click.smdParcel', '.smd-transaction-details', function() {
+                        var trigger = this;
+                        smdShowModal('addsmdtransaction', trigger);
+                    });
+                    smd_map.on('singleclick', function(evt) {
+                        if (smdEditingActive()) return;
+                        smdInvalidateClick();
+                        var version = smdClickVersion;
+                        var tbody = $('#smd_more_than_one_parcel_Table tbody').empty();
+                        var v = smd_map.getView();
+                        var url = smd_smd_current_dataSource.getGetFeatureInfoUrl(evt.coordinate,v.getResolution(),v.getProjection(), {
+                            INFO_FORMAT:'application/json', propertyName:'reference_number,locality,plotted_by,date_plott,checked_by,type_of_plotting,acreage,status,parcel_identifier,modified_by,modified_date', FEATURE_COUNT:50
+                        });
+                        if (!url) return;
+                        smdClickRequest = $.ajax({url:url,type:'GET',dataType:'json',cache:false,success:function(result) {
+                            if (version !== smdClickVersion || smdEditingActive()) return;
+                            var features = result && result.features || [];
+                            if (features.length === 1) smdLoadParcel(features[0]);
+                            else $.each(features,function(_,feature) {
+                                var props = feature.properties || {}, tr = $('<tr>');
+                                $.each(['reference_number','locality','plotted_by'],function(_,key) { tr.append($('<td>').text(props[key] == null ? '' : props[key])); });
+                                tr.append($('<td>').append($('<button type="button" class="btn btn-success btn-sm smd-parcel-details">Details</button>').data('feature',feature)));
+                                tbody.append(tr);
+                            });
+                        },error:function(xhr,status) { if(status !== 'abort') console.error('SMD map selection failed',status); }});
+                    });
 
 					$("#addsmdtransaction")
 							.on(
@@ -893,7 +544,8 @@ smd_map.addLayer(smd_markers);
 										console.log('gid');
 										console.log(gid);
 
-										$('#addsmdtransaction #smd_tr_t_id')
+										$('#addsmdtransaction #smd_tr_old_ref_number, #addsmdtransaction #smd_tr_mul_claim').val('');
+                                        $('#addsmdtransaction #smd_tr_t_id')
 												.val([]);
 										$('#addsmdtransaction #smd_tr_gid')
 												.val([]);
@@ -1231,13 +883,13 @@ smd_map.addLayer(smd_markers);
 										// ol.source.Vector({features: (new
 										// ol.geom.Point([y_coordinate_mak,x_coordinate_mak]))}));
 
-										// view.fit(markers.getSource().getExtent());
+										// smd_map.getView().fit(markers.getSource().getExtent());
 										// var extent =
 										// smd_searchLayer.getSource().getExtent();
 										smd_map.getView().fit(
 												smd_markers.getSource()
 														.getExtent(), {
-													size : map.getSize(),
+													size : smd_map.getSize(),
 													maxZoom : 16
 												})
 									});
@@ -1358,13 +1010,13 @@ smd_map.addLayer(smd_markers);
 										// 					features : (new ol.format.WKT())
 										// 							.readFeatures(polygon_tttt)
 										// 				}));
-										// view.fit(smd_lc_searchLayer.getSource()
+										// smd_map.getView().fit(smd_lc_searchLayer.getSource()
 										// 		.getExtent());
 
 										// smd_map.getView().fit(
 										// 		smd_lc_searchLayer.getSource()
 										// 				.getExtent(), {
-										// 			size : map.getSize(),
+										// 			size : smd_map.getSize(),
 										// 			maxZoom : 16
 										// 		})
 
@@ -1470,7 +1122,7 @@ smd_map.addLayer(smd_markers);
 												features: (new ol.format.WKT()).readFeatures(wkt)
 											}));
 											
-											view.fit(smd_lc_searchLayer.getSource().getExtent());
+											smd_map.getView().fit(smd_lc_searchLayer.getSource().getExtent());
 											smd_map.getView().fit(smd_lc_searchLayer.getSource().getExtent(), {
 												size: smd_map.getSize(),
 												maxZoom: 16
@@ -1540,46 +1192,45 @@ smd_map.addLayer(smd_markers);
 														 * });
 														 */
 
-														if (json_p !== undefined
-																|| json_p !== null) {
+														if (json_p != null) {
 															// var featureCount
 															// =
 															// smd_searchLayer.getSource().getFeatures().length;
 															// console.log(featureCount);
 
-															if (garro_search_result_searchLayer
+															if (smd_garro_search_result_searchLayer
 																	.getSource() != null) {
-																garro_search_result_searchLayer
+																smd_garro_search_result_searchLayer
 																		.getSource()
 																		.clear();
 															}
-															if (cro_search_result_searchLayer
+															if (smd_cro_search_result_searchLayer
 																	.getSource() != null) {
-																cro_search_result_searchLayer
+																smd_cro_search_result_searchLayer
 																		.getSource()
 																		.clear();
 															}
-															if (smd_current_search_result_searchLayer
+															if (smd_smd_current_search_result_searchLayer
 																	.getSource() != null) {
-																smd_current_search_result_searchLayer
+																smd_smd_current_search_result_searchLayer
 																		.getSource()
 																		.clear();
 															}
-															if (smd_parcel_search_result_searchLayer
+															if (smd_smd_parcel_search_result_searchLayer
 																	.getSource() != null) {
-																smd_parcel_search_result_searchLayer
+																smd_smd_parcel_search_result_searchLayer
 																		.getSource()
 																		.clear();
 															}
-															if (smd_cadastral_search_result_searchLayer
+															if (smd_smd_cadastral_search_result_searchLayer
 																	.getSource() != null) {
-																smd_cadastral_search_result_searchLayer
+																smd_smd_cadastral_search_result_searchLayer
 																		.getSource()
 																		.clear();
 															}
-															if (lrd_search_result_searchLayer
+															if (smd_lrd_search_result_searchLayer
 																	.getSource() != null) {
-																lrd_search_result_searchLayer
+																smd_lrd_search_result_searchLayer
 																		.getSource()
 																		.clear();
 															}
@@ -1588,7 +1239,7 @@ smd_map.addLayer(smd_markers);
 																	|| json_p.garro.features === null) {
 
 															} else {
-																garro_search_result_searchLayer
+																smd_garro_search_result_searchLayer
 																		.setSource(new ol.source.Vector(
 																				{
 																					features : (new ol.format.GeoJSON())
@@ -1615,7 +1266,7 @@ smd_map.addLayer(smd_markers);
 															if (json_p.cro === undefined
 																	|| json_p.cro.features === null) {
 															} else {
-																cro_search_result_searchLayer
+																smd_cro_search_result_searchLayer
 																		.setSource(new ol.source.Vector(
 																				{
 																					features : (new ol.format.GeoJSON())
@@ -1625,7 +1276,7 @@ smd_map.addLayer(smd_markers);
 															if (json_p.smdcurrent === undefined
 																	|| json_p.smdcurrent.features === null) {
 															} else {
-																smd_current_search_result_searchLayer
+																smd_smd_current_search_result_searchLayer
 																		.setSource(new ol.source.Vector(
 																				{
 																					features : (new ol.format.GeoJSON())
@@ -1636,7 +1287,7 @@ smd_map.addLayer(smd_markers);
 															if (json_p.smd_parcels === undefined
 																	|| json_p.smd_parcels.features === null) {
 															} else {
-																smd_parcel_search_result_searchLayer
+																smd_smd_parcel_search_result_searchLayer
 																		.setSource(new ol.source.Vector(
 																				{
 																					features : (new ol.format.GeoJSON())
@@ -1646,7 +1297,7 @@ smd_map.addLayer(smd_markers);
 															if (json_p.smd_cadastral === undefined
 																	|| json_p.smd_cadastral.features === null) {
 															} else {
-																smd_cadastral_search_result_searchLayer
+																smd_smd_cadastral_search_result_searchLayer
 																		.setSource(new ol.source.Vector(
 																				{
 																					features : (new ol.format.GeoJSON())
@@ -1656,25 +1307,24 @@ smd_map.addLayer(smd_markers);
 															if (json_p.lrd === undefined
 																	|| json_p.lrd.features === null) {
 															} else {
-																lrd_search_result_searchLayer
+																smd_lrd_search_result_searchLayer
 																		.setSource(new ol.source.Vector(
 																				{
 																					features : (new ol.format.GeoJSON())
 																							.readFeatures(json_p.lrd)
 																				}));
 															}
-															view
-																	.fit(smd_current_search_result_searchLayer
+															smd_map.getView().fit(smd_smd_current_search_result_searchLayer
 																			.getSource()
 																			.getExtent());
-															map
+															smd_map
 																	.getView()
 																	.fit(
-																			smd_current_search_result_searchLayer
+																			smd_smd_current_search_result_searchLayer
 																					.getSource()
 																					.getExtent(),
 																			{
-																				size : map
+																				size : smd_map
 																						.getSize(),
 																				maxZoom : 16
 																			})
@@ -1932,12 +1582,12 @@ smd_map.addLayer(smd_markers);
 																	.readFeatures(json_p.parcels)
 														}));
 
-										view.fit(smd_lc_searchLayer.getSource()
+										smd_map.getView().fit(smd_lc_searchLayer.getSource()
 												.getExtent());
 										smd_map.getView().fit(
 												smd_lc_searchLayer.getSource()
 														.getExtent(), {
-													size : map.getSize(),
+													size : smd_map.getSize(),
 													maxZoom : 16
 												})
 
@@ -1982,8 +1632,7 @@ smd_map.addLayer(smd_markers);
 														 * });
 														 */
 
-														if (json_p !== undefined
-																|| json_p !== null) {
+														if (json_p != null) {
 															// var featureCount
 															// =
 															// lrd_smd_searchLayer.getSource().getFeatures().length;
@@ -2009,8 +1658,7 @@ smd_map.addLayer(smd_markers);
 
 															}
 
-															view
-																	.fit(smd_lc_searchLayer
+															smd_map.getView().fit(smd_lc_searchLayer
 																			.getSource()
 																			.getExtent());
 															smd_map
@@ -2020,7 +1668,7 @@ smd_map.addLayer(smd_markers);
 																					.getSource()
 																					.getExtent(),
 																			{
-																				size : map
+																				size : smd_map
 																						.getSize(),
 																				maxZoom : 16
 																			})
@@ -2351,263 +1999,25 @@ smd_map.addLayer(smd_markers);
 										 * 347057.607642237 ];
 										 */
 
-										lrd_map.getView().fit(new_extent,
-												lrd_map.getSize());
+										smd_map.getView().fit(new_extent,
+												smd_map.getSize());
 
-										// map.getView().fit(new_extent,
-										// map.getSize());
+										// smd_map.getView().fit(new_extent,
+										// smd_map.getSize());
 
 										/*
-										 * lrd_map.getView().fit(new_extent, {
+										 * smd_map.getView().fit(new_extent, {
 										 * size : lrd_map.getSize(), maxZoom :
 										 * 16 })
 										 */
 
 									});
 
-					$('#smdparcelinformation')
-							.on(
-									'show.bs.modal',
-									function(e) {
-
-
-
- 									var table_bp = $('#coordinatelis_Table');
-										table_bp.find("tbody tr").remove();
-
-
-
-										var parcel_uuid = $(e.relatedTarget)
-												.data('parcel_uuid');
-										var reference_number = $(
-												e.relatedTarget).data(
-												'reference_number');
-
-										console.log(parcel_uuid);
-										console.log(reference_number);
-										/*
-										 * remarks, sheet_number, file_number,
-										 * property_number, reference_number,
-										 * locality, plot_number, cro_reference,
-										 * nt_number, parcel_uuid
-										 */
-
-										$('#smdparcelinformation #smd_gid_p')
-												.val(parcel_uuid);
-
-										$('#smdparcelinformation #smd_ref_no')
-												.val(
-														$(e.relatedTarget)
-																.data(
-																		'reference_number'));
-
-										$('#smdparcelinformation #smd_locality')
-												.val(
-														$(e.relatedTarget)
-																.data(
-																		'locality'));
-
-										$(
-												'#smdparcelinformation #smd_plotted_by')
-												.val(
-														$(e.relatedTarget)
-																.data(
-																		'plotted_by'));
-
-										$(
-												'#smdparcelinformation #smd_date_plott')
-												.val(
-														$(e.relatedTarget)
-																.data(
-																		'date_plott'));
-
-										$(
-												'#smdparcelinformation #type_of_plotting')
-												.val(
-														$(e.relatedTarget)
-																.data(
-																		'type_of_plotting'));
-
-										$('#smdparcelinformation #acreage').val($(e.relatedTarget).data('acreage'));
-										$('#smdparcelinformation #modified_by').val($(e.relatedTarget).data('modified_by'));
-										$('#smdparcelinformation #modified_date').val($(e.relatedTarget).data('modified_date'));
-
-										var table = $('#smd_transaction_dataTable');
-										table.find("tbody tr").remove();
-										$
-												.ajax({
-													type : "POST",
-													url : 'Maps',
-													data : {
-														request_type : 'select_lc_spatial_objects_smd_transaction_by_fk',
-														fid_fk : parcel_uuid
-
-													},
-													cache : false,
-													beforeSend : function() {
-
-													},
-													success : function(
-															serviceresponse) {
-
-														var json_p = JSON
-																.parse(serviceresponse);
-														console.log(json_p)
-
-														$(json_p.data)
-																.each(
-																		function() {
-
-																			table
-																					.append("<tr><td>"
-																							+ this.applicant_name
-																							+ "</td><td>"
-																							+ this.grantor_name
-																							+ "</td><td>"
-																							+ this.mul_claim
-																							+ "</td><td>"
-																							+ this.remarks
-																							+ "</td>"
-
-																							+ '<td><p data-placement="top" data-toggle="tooltip" title="Details"><button class="btn btn-info btn-icon-split" data-dismiss="modal" data-toggle="modal" href="#addsmdtransaction" data-target-id="'
-																							+ this.gid
-																							+ '"><span class="icon text-white-50"> <i class="fas fa-info-circle"></i></span><span class="text">Details</span></button></p></td>'
-
-																							+ "</tr>");
-																		});
-
-													}
-												});
-
-										$
-												.ajax({
-													type : "POST",
-													url : "Maps",
-													data : {
-														request_type : 'search_smd_parcel_wkt',
-														parcel_id : parcel_uuid,
-													},
-													cache : false,
-
-													success : function(
-															jobdetails) {
-
-														console.log(jobdetails);
-														var json_p = JSON
-																.parse(jobdetails);
-
-														$('#smd_bl_wkt_polygon')
-																.val(
-																		json_p.data.polygon_wkt);
-
-														smd_lc_searchLayer
-																.setSource(new ol.source.Vector(
-																		{
-																			features : (new ol.format.WKT())
-																					.readFeatures(json_p.data.polygon_wkt)
-																		}));
-														smd_lc_searchLayer
-																.setSource(new ol.source.Vector(
-																		{
-																			features : (new ol.format.GeoJSON())
-																					.readFeatures(json_p.parcels)
-																		}));
-
-														view
-																.fit(smd_lc_searchLayer
-																		.getSource()
-																		.getExtent());
-														smd_map
-																.getView()
-																.fit(
-																		smd_lc_searchLayer
-																				.getSource()
-																				.getExtent(),
-																		{
-																			size : map
-																					.getSize(),
-																			maxZoom : 16
-																		})
-
-													}
-												});
-
-										var table_docs = $('#lrd_scanned_documents_dataTable');
-										table_docs.find("tbody tr").remove();
-										$
-												.ajax({
-													type : "POST",
-													url : 'LoadLRDJackets',
-													data : {
-														request_type : 'load_lrd_jacket_certificate',
-														certificate_number : reference_number
-													},
-													cache : false,
-													beforeSend : function() {
-														// $('#district').html('<img
-														// src="img/loading.gif"
-														// alt=""
-														// width="24"
-														// height="24">');
-													},
-													success : function(
-															serviceresponse) {
-
-														var json_p = JSON
-																.parse(serviceresponse);
-														console.log(json_p)
-
-														$(json_p)
-																.each(
-																		function() {
-
-																			/*
-																			 * table_docs
-																			 * .append("<tr><td>" +
-																			 * this.document_name + "</td><td>" +
-																			 * this.document_extention + "</td><td>" +
-																			 * this.document_file + "</td>" + '<td><p data-placement="top" data-toggle="tooltip" title="Open"><a
-																			 * href="teamServlet?document_path=' +
-																			 * this.document_file + '"
-																			 * target="_blank">link</a></p></td>' + "</tr>");
-																			 */
-
-																			table_docs
-																					.append("<tr>"
-
-																							+ '<td> <a class="link-post" href="'
-																							+ this.document_file
-																							+ '">'
-																							+ this.document_name
-																							+ '</a></td>'
-
-																							+ "<td>"
-																							+ this.document_extention
-																							+ "</td>"
-
-																							// +
-																							// '<td><p
-																							// data-placement="top"
-																							// data-toggle="tooltip"
-																							// title="Open"><a
-																							// href="teamServlet?document_path='+
-																							// this.document_file
-																							// +'"
-																							// target="_blank">link</a></p></td>'
-
-																							+ "</tr>");
-
-																		});
-
-													}
-												});
-
-									});
-
-			
-										
-										
-											$('#smd_btn_search_transaction')
+                    $('#smdparcelinformation').on('hidden.bs.modal', function() {
+                        ++smdDetailVersion;
+                        smdClearParcel();
+                    });
+                    $('#smd_btn_search_transaction')
 							.on(
 									'click',
 									function(e) {
@@ -2873,8 +2283,7 @@ smd_map.addLayer(smd_markers);
 
 														// });
 
-														if (json_p !== undefined
-																|| json_p !== null) {
+														if (json_p != null) {
 															// var featureCount
 															// =
 															// smd_searchLayer.getSource().getFeatures().length;
@@ -3630,9 +3039,9 @@ smd_map.addLayer(smd_markers);
 
 																				});
 															}
-															// view.fit(smd_searchLayer.getSource().getExtent());
-															// map.getView().fit(smd_searchLayer.getSource().getExtent(),
-															// {size:map.getSize(),
+															// smd_map.getView().fit(smd_searchLayer.getSource().getExtent());
+															// smd_map.getView().fit(smd_searchLayer.getSource().getExtent(),
+															// {size:smd_map.getSize(),
 															// maxZoom:16})
 															doc.save('map.pdf');
 														} else {
