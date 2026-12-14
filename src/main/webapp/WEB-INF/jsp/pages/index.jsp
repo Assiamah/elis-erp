@@ -42,7 +42,7 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 
 /* ELIS premium interface refinements */
-.login-hero{background:linear-gradient(125deg,rgba(2,46,33,.97) 0%,rgba(4,79,54,.93) 52%,rgba(9,119,79,.84) 100%),url('assets/login/img/land-bg.jpg') center/cover no-repeat}
+.login-hero{background:linear-gradient(125deg,rgba(4, 89, 64, 0.97) 0%,rgba(13, 114, 80, 0.93) 52%,rgba(12, 155, 102, 0.596) 100%),url('assets/login/img/land-bg.jpg') center/cover no-repeat}
 .login-hero .hero-content{animation:heroEnter .7s ease both}
 .hero-feature{transition:transform .2s ease,background .2s ease,border-color .2s ease}
 .hero-feature:hover{transform:translateY(-3px);background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.32)}

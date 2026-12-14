@@ -222,6 +222,56 @@
 </div>
 </c:if>
 
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'review_of_statutory_fee'}">
+<div class="modal fade modal-blur effect-scale" id="review_of_statutory_fee" tabindex="-1"
+     aria-labelledby="reviewStatutoryFeesLabel" aria-hidden="true" data-bs-backdrop="static" data-short-review-modal="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-0 text-white p-4" style="background:linear-gradient(120deg,#155e49,#218466)">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white bg-opacity-10" style="width:48px;height:48px">
+                        <i class="fas fa-clipboard-check text-success fs-4"></i>
+                    </span>
+                    <div>
+                        <h5 class="modal-title mb-1 text-white" id="reviewStatutoryFeesLabel">Review Statutory Fees</h5>
+                        <p class="mb-0 small text-white-50">Verify the assessed fee breakdown</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 bg-light bg-opacity-50">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6"><div class="bg-white border rounded-3 p-3 h-100"><div class="small text-muted mb-1">Job Number</div><div class="fw-semibold">${empty fn:trim(job_number) ? '--' : fn:trim(job_number)}</div></div></div>
+                    <div class="col-md-6"><div class="bg-white border rounded-3 p-3 h-100"><div class="small text-muted mb-1">Applicant</div><div class="fw-semibold">${empty fn:trim(ar_name) ? '--' : fn:trim(ar_name)}</div></div></div>
+                </div>
+                <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+                    <div class="card-header bg-white border-bottom py-3"><h6 class="mb-0 fw-bold"><i class="fas fa-list-ul me-2 text-success"></i>Fee Summary</h6></div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th class="ps-3">Fee Description</th><th class="text-end pe-3">Assessed Amount</th></tr></thead>
+                            <tbody>
+                                <tr><td class="ps-3"><i class="fas fa-gem me-2 text-muted"></i>Premium</td><td class="text-end pe-3 fw-semibold">GHS <span data-review-fee="statutory_premium">--</span></td></tr>
+                                <tr><td class="ps-3"><i class="fas fa-seedling me-2 text-muted"></i>Ground Rent</td><td class="text-end pe-3 fw-semibold">GHS <span data-review-fee="statutory_ground_rent">--</span></td></tr>
+                                <tr><td class="ps-3"><i class="fas fa-draw-polygon me-2 text-muted"></i>Plotting Fee</td><td class="text-end pe-3 fw-semibold">GHS <span data-review-fee="statutory_plotting_fee">--</span></td></tr>
+                                <tr><td class="ps-3"><i class="fas fa-clipboard-check me-2 text-muted"></i>Regularization Fee</td><td class="text-end pe-3 fw-semibold">GHS <span data-review-fee="statutory_regularization_fee">--</span></td></tr>
+                                <tr><td class="ps-3"><i class="fas fa-building me-2 text-muted"></i>Development Charge</td><td class="text-end pe-3 fw-semibold">GHS <span data-review-fee="statutory_development_charge">--</span></td></tr>
+                                <tr><td class="ps-3"><i class="fas fa-stamp me-2 text-muted"></i>Registration Fees</td><td class="text-end pe-3 fw-semibold">GHS <span data-review-fee="statutory_registration_fees">--</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer d-flex align-items-center justify-content-between bg-white p-3">
+                        <span class="fw-bold text-uppercase small text-muted">Total Assessed Fees</span>
+                        <span class="fs-5 fw-bold text-success">GHS <span id="review_statutory_fees_total">--</span></span>
+                    </div>
+                </div>
+                <div class="alert alert-light border mt-3 mb-0 small text-muted"><i class="fas fa-info-circle me-2 text-success"></i>This is a read-only review of the statutory fee assessment.</div>
+            </div>
+            <div class="modal-footer bg-white border-top px-4 py-3"><button type="button" class="btn btn-success px-4" data-bs-dismiss="modal"><i class="fas fa-check me-2"></i>Close Review</button></div>
+        </div>
+    </div>
+</div>
+</c:if>
+
 <c:if test="${empty short_review_modal_id or short_review_modal_id == 'add_new_plotted_transaction'}">
 <div class="modal fade modal-blur effect-slide map-modal" id="add_new_plotted_transaction" tabindex="-1"
      aria-labelledby="addNewPlottedTransactionLabel" aria-hidden="true" data-bs-backdrop="static" data-short-review-modal="true">
@@ -749,8 +799,6 @@
 	</div>
 </div>
 </c:if>
-
-
 
 <c:if test="${empty short_review_modal_id or short_review_modal_id == 'review_generated_lrd_numbers'}">
 <div class="modal fade modal-blur effect-scale" id="review_generated_lrd_numbers" tabindex="-1"
@@ -5283,3 +5331,697 @@
 
 </div>
 <!-- END DCS MODAL -->
+
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'initial_estate_vetting_lease'}">
+<div class="modal fade modal-blur effect-scale" id="initial_estate_vetting_lease" tabindex="-1" aria-labelledby="initial_estate_vetting_leaseLabel" aria-hidden="true" data-bs-backdrop="static" data-short-review-modal="true">
+    <div class="modal-dialog modal-fullscreen modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            
+            <!-- Modal Header -->
+            <div class="modal-header bg-primary text-white">
+                <div class="d-flex align-items-center w-100">
+                    <h5 class="modal-title text-white" id="initial_estate_vetting_leaseLabel">
+                        <i class="fas fa-user-tie me-2"></i>
+                        Initial Vetting - Vet Documents Against Records Verification
+                    </h5>
+                    <div class="ms-auto">
+                        <c:if test="${(division == 'LRD' or division == 'PVLMD') and user_level > 1}">
+                            <button type="button" class="btn btn-danger" id="btn_confirm_lrd_parcel_noting">
+                                <i class="ri-checkbox-circle-line me-1"></i>Confirm Noting
+                            </button>
+                        </c:if>
+                        <button type="button" class="btn btn-warning btn_send_inspection_request" 
+                            data-job_number="${fn:escapeXml(job_number)}"
+                            data-ar_name="${fn:escapeXml(ar_name)}"
+                            data-business_process_sub_name="${fn:escapeXml(business_process_sub_name)}"
+                            data-locality="${fn:escapeXml(locality)}"
+                            data-bs-desc="${fn:escapeXml(babyStep.bse_description)}" data-short-hydrate="initial_estate_vetting_lease-1" data-short-attributes="data-job_number,data-ar_name,data-business_process_sub_name,data-locality,data-bs-desc">
+                            <i class="ri-send-plane-line me-1"></i>Inspection Request
+                        </button>
+                        <c:if test="${division != 'LVD' and division != 'SMD'}">
+                            <button type="button" class="btn btn-info btn_generate_planning_comments">
+                                <i class="ri-file-fill me-1"></i>Planning comments
+                            </button>
+                        </c:if>
+                    </div>
+                    
+                </div>
+                <button type="button" class="btn btn-light btn-close-white ms-2" data-bs-dismiss="modal" aria-label="Close"><i class="ri-close-line me-1"></i></button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <div class="row g-4" style="height: 100vh;">
+                    
+                    <!-- Left Column -->
+                    <div class="col-lg-6 d-flex flex-column scrollable-col">
+                        <div class="card border">
+                            <div class="card-header bg-light py-2">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-sticky-note me-2"></i>
+                                    Records Information
+                                </h6>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-sm mb-0" id="lrd_notes_dataTable_4">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Records Info.</th>
+                                                <th>Entered By</th>
+                                                <th>Entered Date</th>
+                                                <th>Division</th>
+                                                <th class="text-center">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody data-short-hydrate="initial_estate_vetting_lease-2" data-short-content="true">
+                                            <c:forEach items="${application_notes}" var="application_notes_row">
+                                            <tr class="${application_notes_row.an_status == false ? 'table-danger' : ''}" 
+                                                ${application_notes_row.an_status == false ? "data-bs-toggle='tooltip' data-bs-placement='top' title='Note has been disabled'" : ""}>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-comment text-muted me-2"></i>
+                                                        <span class="text-truncate" style="max-width: 200px;">
+                                                            ${fn:escapeXml(application_notes_row.an_description)}
+                                                        </span>
+                                                        ${application_notes_row.an_status == false ? 
+                                                            '<span class="badge bg-danger ms-2">Disabled</span>' : ''}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-user-circle text-muted me-2"></i>
+                                                        <span>${fn:escapeXml(application_notes_row.created_by)}</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-calendar-alt text-muted me-2"></i>
+                                                        <span>${fn:escapeXml(application_notes_row.created_date)}</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-secondary bg-opacity-10 text-dark">
+                                                        ${fn:escapeXml(application_notes_row.division)}
+                                                    </span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <button class="btn ${application_notes_row.an_status == false ? 'btn-outline-dark' : 'btn-outline-primary'} btn-sm open-view-notes-4" 
+                                                            data-target-id="${fn:escapeXml(application_notes_row.an_id)}"
+                                                            data-an_description="${fn:escapeXml(application_notes_row.an_description)}"
+                                                            data-created_by="${fn:escapeXml(application_notes_row.created_by)}"
+                                                            data-created_date="${fn:escapeXml(application_notes_row.created_date)}"
+                                                            data-modified_by="${fn:escapeXml(application_notes_row.created_by)}"
+                                                            data-modified_date="${fn:escapeXml(application_notes_row.created_date)}"
+                                                            data-division="${fn:escapeXml(application_notes_row.division)}"
+                                                            data-job_number="${fn:escapeXml(application_notes_row.job_number)}"
+                                                            data-case_number="${fn:escapeXml(application_notes_row.case_number)}"
+                                                            ${application_notes_row.an_status == false ? "disabled" : ""}>
+                                                        <i class="fas fa-eye me-1"></i>
+                                                        View
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            </c:forEach>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="_gated_workflow_view_notes">
+                            <div class="card border">
+                                <div class="card-header bg-light py-2">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-sticky-note me-2"></i>
+                                        Note Details
+                                    </h6>
+                                </div>
+                                <div class="card-body p-0">
+                                    <!-- Note details will be dynamically inserted here -->
+                                    <div id="noteDetailsContainer_4" class="p-3">
+                                        <div class="text-center text-muted py-5">
+                                            <i class="fas fa-sticky-note fa-3x mb-3"></i>
+                                            <p class="mb-0">Select a note to view details</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column -->
+                    <div class="col-lg-6 d-flex flex-column scrollable-col">
+                        
+                        <div class="_gated_workflow_documents"></div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</c:if>
+
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'generate_planning_comments'}">
+<div class="modal fade modal-blur effect-scale" id="generate_planning_comments" tabindex="-1"
+	role="dialog" aria-labelledby="generate_planning_comments_modal" aria-hidden="true"
+ data-short-review-modal="true">
+	<div class="modal-dialog modal-dialog-centered modal-lg">
+		<div class="modal-content border-0">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title text-white" id="generate_planning_comments_modal">
+                    <i class="fas fa-eye me-2"></i>
+                    Generate Planning Comments
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+			
+			<div class="modal-body">
+				
+				<!-- Preview Action Section -->
+				<div class="text-center p-4 border-dashed">
+					
+          <input type="text" id="ra_first_line_address" class="form-control" value="THE MUNICIPAL DIRECTOR" placeholder="Enter First Line Address, eg. THE MUNICIPAL DIRECTOR" />
+          <input type="text" id="ra_second_line_address" class="form-control mt-2" value="PHYSICAL PLANNING DEPARTMENT" placeholder="Enter Second Line Address, eg. PHYSICAL PLANNING DEPARTMENT" />
+          <input type="text" id="ra_third_line_address" class="form-control mt-2" value="" placeholder="Enter Third Line Address, eg. KPONE KATAMASANSO MUNICIPAL ASSEMBLY" />
+          <input type="text" id="ra_fourth_line_address" class="form-control mt-2" value="" placeholder="Enter Fourth Line Address, eg. ACCRA" />
+					
+					<div class="d-grid gap-2 d-md-flex justify-content-center mt-4">
+						<button type="button" id="btn_preview_planning_comments" class="btn w-100 btn-warning btn-lg px-4">
+							<i class="fas fa-eye me-2"></i> 
+							<span class="fw-semibold">View Planning Comment</span>
+						</button>
+					</div>
+					
+					<!-- <small class="text-muted d-block mt-3">
+						<i class="fas fa-exclamation-circle me-1"></i>
+						Note: Any unsaved changes will not appear in the preview.
+					</small> -->
+				</div>
+			</div>
+			
+			<div class="modal-footer bg-light">
+				<button type="button" 
+					class="btn btn-outline-danger"
+					data-bs-dismiss="modal">
+					<i class="fas fa-times me-2"></i>
+					Close Preview
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+ </c:if>
+
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'assess_statutory_fees'}">
+<div class="modal fade modal-blur effect-scale" id="assess_statutory_fees" tabindex="-1"
+     aria-labelledby="assessStatutoryFeesLabel" aria-hidden="true" data-bs-backdrop="static" data-short-review-modal="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-0 text-white p-4" style="background:linear-gradient(120deg,#155e49,#218466)">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white bg-opacity-10" style="width:48px;height:48px">
+                        <i class="fas fa-file-invoice-dollar text-success fs-4"></i>
+                    </span>
+                    <div>
+                        <h5 class="modal-title mb-1 text-white" id="assessStatutoryFeesLabel">Assess Statutory Fees</h5>
+                        <p class="mb-0 small text-white-50">Enter the fee components for this application</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4 p-lg-5 bg-light bg-opacity-50">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-white border rounded-3 h-100">
+                            <div class="small text-muted mb-1">Job Number</div>
+                            <div class="fw-semibold text-dark">${empty fn:trim(job_number) ? '--' : fn:trim(job_number)}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-white border rounded-3 h-100">
+                            <div class="small text-muted mb-1">Applicant</div>
+                            <div class="fw-semibold text-dark">${empty fn:trim(ar_name) ? '--' : fn:trim(ar_name)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="assessStatutoryFeesForm" autocomplete="off">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-1">Fee breakdown</h6>
+                            <p class="text-muted small mb-0">Enter each amount in Ghana cedis (GHS).</p>
+                        </div>
+                        <span class="badge rounded-pill px-3 py-2" style="background:#e7f3ec;color:#286648">6 fee items</span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label fw-semibold" for="statutory_premium"><i class="fas fa-gem me-2 text-success"></i>Premium</label>
+                            <div class="input-group"><span class="input-group-text bg-white">GHS</span><input type="number" min="0" step="0.01" inputmode="decimal" class="form-control statutory-fee-input" id="statutory_premium" name="premium" placeholder="0.00" value="0.00"></div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label fw-semibold" for="statutory_ground_rent"><i class="fas fa-seedling me-2 text-success"></i>Ground Rent</label>
+                            <div class="input-group"><span class="input-group-text bg-white">GHS</span><input type="number" min="0" step="0.01" inputmode="decimal" class="form-control statutory-fee-input" id="statutory_ground_rent" name="ground_rent" placeholder="0.00" value="0.00"></div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label fw-semibold" for="statutory_plotting_fee"><i class="fas fa-draw-polygon me-2 text-success"></i>Plotting Fee</label>
+                            <div class="input-group"><span class="input-group-text bg-white">GHS</span><input type="number" min="0" step="0.01" inputmode="decimal" class="form-control statutory-fee-input" id="statutory_plotting_fee" name="plotting_fee" placeholder="0.00" value="0.00"></div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label fw-semibold" for="statutory_regularization_fee"><i class="fas fa-clipboard-check me-2 text-success"></i>Regularization Fee</label>
+                            <div class="input-group"><span class="input-group-text bg-white">GHS</span><input type="number" min="0" step="0.01" inputmode="decimal" class="form-control statutory-fee-input" id="statutory_regularization_fee" name="regularization_fee" placeholder="0.00" value="0.00"></div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label fw-semibold" for="statutory_development_charge"><i class="fas fa-building me-2 text-success"></i>Development Charge</label>
+                            <div class="input-group"><span class="input-group-text bg-white">GHS</span><input type="number" min="0" step="0.01" inputmode="decimal" class="form-control statutory-fee-input" id="statutory_development_charge" name="development_charge" placeholder="0.00" value="0.00"></div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label fw-semibold" for="statutory_registration_fees"><i class="fas fa-stamp me-2 text-success"></i>Registration Fees</label>
+                            <div class="input-group"><span class="input-group-text bg-white">GHS</span><input type="number" min="0" step="0.01" inputmode="decimal" class="form-control statutory-fee-input" id="statutory_registration_fees" name="registration_fees" placeholder="0.00" value="0.00"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-4 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-3" style="background:#eaf4ee;border:1px solid #d8e9de">
+                        <div>
+                            <div class="small text-muted text-uppercase fw-semibold">Total Statutory Fees</div>
+                            <div class="small text-muted">Automatically calculated from the amounts above</div>
+                        </div>
+                        <div class="fs-3 fw-bold" style="color:#205f45">GHS <span id="statutory_fees_total">0.00</span></div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer bg-white border-top px-4 py-3">
+                <button type="reset" form="assessStatutoryFeesForm" class="btn btn-outline-secondary"><i class="fas fa-undo me-2"></i>Reset amounts</button>
+                <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal"><i class="fas fa-check me-2"></i>Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+</c:if>
+
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'recommend_lease_document_rlo'}">
+<div class="modal fade modal-blur effect-scale" id="recommend_lease_document_rlo" tabindex="-1"
+	role="dialog" aria-labelledby="recommend_lease_document_rlo_label" aria-hidden="true"
+ data-short-review-modal="true">
+	<div class="modal-dialog modal-dialog-centered modal-lg">
+		<div class="modal-content border-0">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title text-white" id="recommend_lease_document_rlo_label">
+                    <i class="bi bi-file-earmark me-2"></i>
+                    Recommend To RLO
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+			
+			<div class="modal-body">
+				
+                <div class="card">
+                    <div class="card-body">
+                        <button class="btn btn-sm btn-primary btn_add_minutes_rh">
+                            <i class="bi bi-plus"></i> Add Minutes
+                        </button>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody data-short-hydrate="recommend_execution_of_certificate_rlo-1" data-short-content="true">
+                                    <c:forEach items="${application_munites}" var="application_munites_row">
+                                        <tr>
+                                            <td class="fs-15">${fn:escapeXml(application_munites_row.am_description)}</td>
+                                            <td class="fs-12">${fn:escapeXml(application_munites_row.am_from_officer)}</td>
+                                            <td class="fs-12">${fn:escapeXml(application_munites_row.am_to_officer)}</td>
+                                            <td class="fs-12">${fn:escapeXml(application_munites_row.am_activity_date)}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-info text-dark view-minute-btn"
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#viewMinutesModal"
+                                                    data-minute-id="${fn:escapeXml(application_munites_row.am_id)}"
+                                                    data-minute-description="${fn:escapeXml(application_munites_row.am_description)}"
+                                                    data-minute-from="${fn:escapeXml(application_munites_row.ar_name)}"
+                                                    data-minute-to="${fn:escapeXml(application_munites_row.am_to_officer)}"
+                                                    data-minute-date="${fn:escapeXml(application_munites_row.am_activity_date)}"
+                                                    data-minute-case-number="${fn:escapeXml(case_number)}"
+                                                    data-minute-job-number="${fn:escapeXml(job_number)}"
+                                                    data-minute-status="${fn:escapeXml(empty application_munites_row.status ? 'active' : application_munites_row.status)}">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </c:forEach>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+			</div>
+			
+			<div class="modal-footer bg-light">
+				<button type="button" 
+					class="btn btn-outline-danger"
+					data-bs-dismiss="modal">
+					<i class="fas fa-times me-2"></i>
+					Close
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+</c:if>
+
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'add_application_to_rlc_meeting_list'}">
+<div class="modal fade effect-scale modal-blur" id="add_application_to_rlc_meeting_list" tabindex="-1"
+     aria-labelledby="add_application_to_rlc_meeting_list_label" aria-hidden="true" data-bs-backdrop="static" data-short-review-modal="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            
+            <!-- Modal Header -->
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title text-white" id="add_application_to_rlc_meeting_list_label">
+                    <i class="fas fa-book me-2"></i>
+                    Review Recommended Application and Add to RLC Meeting List
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <div class="accordion" id="rlcMeetingReviewAccordion">
+                    <div class="accordion-item mb-2 border rounded-3 overflow-hidden">
+                    <h2 class="accordion-header" id="rlcParcelAttributesHeader">
+                        <button class="accordion-button fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#rlcParcelAttributesCollapse" aria-expanded="true" aria-controls="rlcParcelAttributesCollapse">
+                            <i class="bi bi-geo-alt me-2 text-success"></i>Parcel Attributes
+                        </button>
+                    </h2>
+                    <div id="rlcParcelAttributesCollapse" class="accordion-collapse collapse show" aria-labelledby="rlcParcelAttributesHeader" data-bs-parent="#rlcMeetingReviewAccordion">
+                        <div class="accordion-body">
+                        <div class="row g-3">
+                            
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Case Number</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-1" data-short-content="true">${empty fn:trim(case_number) ? '--' : fn:trim(case_number)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Regional Number</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-2" data-short-content="true">${empty fn:trim(regional_number) ? '--' : fn:trim(regional_number)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Locality</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-3" data-short-content="true">${empty fn:trim(locality) || locality == '0' ? '--' : fn:trim(locality)}</div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">District</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-4" data-short-content="true">${empty fn:trim(district) ? '--' : fn:trim(district)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Region</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-5" data-short-content="true">${empty fn:trim(region) ? '--' : fn:trim(region)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Land Size (Acres)</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-6" data-short-content="true">${empty fn:trim(size_of_land) ? '--' : fn:trim(size_of_land)}</div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">GLPIN</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-7" data-short-content="true">${empty fn:trim(glpin) ? '--' : fn:trim(glpin)}</div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    </div>
+                
+                <!-- Transaction Details Section -->
+                    <div class="accordion-item mb-2 border rounded-3 overflow-hidden">
+                    <h2 class="accordion-header" id="rlcTransactionDetailsHeader">
+                        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#rlcTransactionDetailsCollapse" aria-expanded="false" aria-controls="rlcTransactionDetailsCollapse">
+                            <i class="bi bi-receipt me-2 text-success"></i>Transaction Details
+                        </button>
+                    </h2>
+                    <div id="rlcTransactionDetailsCollapse" class="accordion-collapse collapse " aria-labelledby="rlcTransactionDetailsHeader" data-bs-parent="#rlcMeetingReviewAccordion">
+                        <div class="accordion-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Job Number</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-8" data-short-content="true">${empty fn:trim(job_number) ? '--' : fn:trim(job_number)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Case Number</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-9" data-short-content="true">${empty fn:trim(case_number) ? '--' : fn:trim(case_number)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Transaction Number</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-10" data-short-content="true">${empty fn:trim(transaction_number) ? '--' : fn:trim(transaction_number)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Applicant Name</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-11" data-short-content="true">${empty fn:trim(ar_name) ? '--' : fn:trim(ar_name)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Application Type</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-12" data-short-content="true">${empty fn:trim(business_process_sub_name) ? '--' : fn:trim(business_process_sub_name)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Nature of Instrument</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-13" data-short-content="true">${empty fn:trim(nature_of_instrument) ? '--' : fn:trim(nature_of_instrument)}</div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Document Date</label>
+                                <fmt:parseDate value="${date_of_document}" pattern="yyyy-MM-dd" var="parsedDocumentDate"/>
+                                <fmt:formatDate value="${parsedDocumentDate}" pattern="dd MMM yyyy" var="formattedDocumentDate"/>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-14" data-short-content="true">${empty formattedDocumentDate ? '--' : formattedDocumentDate}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Registration Date</label>
+                                <fmt:parseDate value="${date_of_registration}" pattern="yyyy-MM-dd" var="parsedRegistrationDate"/>
+                                <fmt:formatDate value="${parsedRegistrationDate}" pattern="dd MMM yyyy" var="formattedRegistrationDate"/>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-15" data-short-content="true">${empty formattedRegistrationDate ? '--' : formattedRegistrationDate}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Type of Interest</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-16" data-short-content="true">${empty fn:trim(type_of_interest) ? '--' : fn:trim(type_of_interest)}</div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Type of Use</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-17" data-short-content="true">${empty fn:trim(type_of_use) || type_of_use == '0' ? '--' : fn:trim(type_of_use)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Term</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-18" data-short-content="true">${empty fn:trim(term) || term == '0' ? '--' : fn:trim(term)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Option for Renewal</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-19" data-short-content="true">${empty fn:trim(renewal_term) || renewal_term == '0' ? '--' : fn:trim(renewal_term)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Commencement Date</label>
+                                <fmt:parseDate value="${commencement_date}" pattern="yyyy-MM-dd" var="parsedCommencementDate"/>
+                                <fmt:formatDate value="${parsedCommencementDate}" pattern="dd MMM yyyy" var="formattedCommencementDate"/>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-20" data-short-content="true">${empty formattedCommencementDate ? '--' : formattedCommencementDate}</div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Assessed Value</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-21" data-short-content="true">${empty fn:trim(assessed_value) || assessed_value == '0' ? '--' : fn:trim(assessed_value)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Stamp Duty Payable</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-22" data-short-content="true">${empty fn:trim(stamp_duty_payable) || stamp_duty_payable == '0' ? '--' : fn:trim(stamp_duty_payable)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Consideration in Document</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-23" data-short-content="true">${empty fn:trim(consideration_fee) || consideration_fee == '0' ? '--' : fn:trim(consideration_fee)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Consideration Currency</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-24" data-short-content="true">${empty fn:trim(consideration_fee_currency) ? '--' : fn:trim(consideration_fee_currency)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Adopted Currency Rate</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-25" data-short-content="true">${empty fn:trim(consideration_fee_adopted_rate) || consideration_fee_adopted_rate == '0' ? '--' : fn:trim(consideration_fee_adopted_rate)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Annual Rent</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-26" data-short-content="true">${empty fn:trim(annual_rent) || consideration_fee_adopted_rate == '0' ? '--' : fn:trim(annual_rent)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Rent Review Period</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-27" data-short-content="true">${empty fn:trim(rent_review_period) || consideration_fee_adopted_rate == '0' ? '--' : fn:trim(rent_review_period)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Ground Rent</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-28" data-short-content="true">${empty fn:trim(ground_rent) || consideration_fee_adopted_rate == '0' ? '--' : fn:trim(ground_rent)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Publication Date</label>
+                                <fmt:parseDate value="${publicity_date}" pattern="yyyy-MM-dd" var="parsedPublicityDate"/>
+                                <fmt:formatDate value="${parsedPublicityDate}" pattern="dd MMM yyyy" var="formattedPublicityDate"/>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-29" data-short-content="true"> ${empty formattedPublicityDate ? '--' : formattedPublicityDate}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Date of Issue</label>
+                                <fmt:parseDate value="${date_of_issue}" pattern="yyyy-MM-dd" var="parsedDateOfIssue"/>
+                                <fmt:formatDate value="${parsedDateOfIssue}" pattern="dd MMM yyyy" var="formattedDateOfIssue"/>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-30" data-short-content="true"> ${empty formattedDateOfIssue ? '--' : formattedDateOfIssue}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">File Number</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-31" data-short-content="true">${empty fn:trim(file_number) ? '--' : fn:trim(file_number)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Serial Number</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-32" data-short-content="true">${empty fn:trim(ls_number) ? '--' : fn:trim(ls_number)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Deed Number</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-33" data-short-content="true">${empty fn:trim(deed_number) ? '--' : fn:trim(deed_number)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Extent of Land</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-34" data-short-content="true">${empty fn:trim(intended_parcel) ? '--' : fn:trim(intended_parcel)}</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-muted small mb-1">Extent of Interest</label>
+                                <div class="fw-medium text-dark" data-short-hydrate="transaction_details_for_deed-35" data-short-content="true">${empty fn:trim(intended_interest) ? '--' : fn:trim(intended_interest)}</div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    </div>
+
+                    <div class="accordion-item mb-2 border rounded-3 overflow-hidden">
+                    <h2 class="accordion-header" id="rlcPartiesHeader">
+                        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#rlcPartiesCollapse" aria-expanded="false" aria-controls="rlcPartiesCollapse">
+                            <i class="bi bi-people me-2 text-success"></i>Parties
+                        </button>
+                    </h2>
+                    <div id="rlcPartiesCollapse" class="accordion-collapse collapse " aria-labelledby="rlcPartiesHeader" data-bs-parent="#rlcMeetingReviewAccordion">
+                        <div class="accordion-body">
+
+                        <table class="table table-hover table-sm mb-0" id="party_details_datatable">
+                            <thead class="table-light">
+                            <tr>
+                                <th width="25%">
+                                <i class="bi bi-person me-1"></i>Name
+                                </th>
+                                <th width="10%">
+                                <i class="bi bi-gender-ambiguous me-1"></i>Sex
+                                </th>
+                                <th width="20%">
+                                <i class="bi bi-telephone me-1"></i>Contact
+                                </th>
+                                <th width="20%">
+                                <i class="bi bi-address me-1"></i>Address
+                                </th>
+                                <th width="20%">
+                                <i class="bi bi-person-badge me-1"></i>Role
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody data-short-hydrate="transaction_details_for_deed-36" data-short-content="true">
+                            <c:forEach items="${parties}" var="parties_row">
+                                <tr>
+                                <td class="align-middle">
+                                    <div class="fw-semibold">${fn:escapeXml(parties_row.ar_name)}</div>
+                                </td>
+                                <td class="align-middle">
+                                    <span class="badge ${parties_row.ar_gender == 'MALE' ? 'bg-info' : parties_row.ar_gender == 'FEMALE' ? 'bg-pink' : 'bg-secondary'}">
+                                    ${parties_row.ar_gender == 'MALE' ? 'Male' : parties_row.ar_gender == 'FEMALE' ? 'Female' : 'Other'}
+                                    </span>
+                                </td>
+                                <td class="align-middle">
+                                    <div class="contact-info">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <i class="bi bi-phone text-primary me-2"></i>
+                                        <small>${empty fn:trim(parties_row.ar_cell_phone) ? '--' : fn:trim(parties_row.ar_cell_phone)}</small>
+                                    </div>
+                                    <c:if test="${not empty parties_row.ar_cell_phone2}">
+                                        <div class="d-flex align-items-center">
+                                        <i class="bi bi-telephone-plus text-secondary me-2"></i>
+                                        <small>${empty fn:trim(parties_row.ar_cell_phone2) ? '--' : fn:trim(parties_row.ar_cell_phone2)}</small>
+                                        </div>
+                                    </c:if>
+                                    </div>
+                                </td>
+                                 <td class="align-middle">
+                                    <div class="contact-info">
+                                        <div class="d-flex align-items-center mb-1">
+                                            <i class="bi bi-address text-primary me-2"></i>
+                                            <small>${empty fn:trim(parties_row.ar_address) ? '--' : fn:trim(parties_row.ar_address)}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    <span class="badge ${parties_row.type_of_party == 'Grantor' ? 'bg-success' : parties_row.type_of_party == 'Applicant' ? 'bg-warning' : 'bg-info'}">
+                                    ${fn:escapeXml(parties_row.type_of_party)}
+                                    </span>
+                                </td>
+                                </tr>
+                            </c:forEach>
+                            
+                            <!-- Empty State -->
+                            <c:if test="${empty parties}">
+                                <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <div class="text-muted">
+                                    <i class="bi bi-people fs-1 mb-2 d-block"></i>
+                                    <p class="mb-0">No parties added yet</p>
+                                    <small>Click "Add Grantor" or "Add Applicant" to get started</small>
+                                    </div>
+                                </td>
+                                </tr>
+                            </c:if>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal Footer -->
+            <div class="modal-footer bg-light">
+                <div class="d-flex justify-content-between w-100 align-items-center">
+                    <div class="text-muted small">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Transaction Management
+                    </div>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-primary w-100 py-3" id="lc_btn_add_to_rlc_meeting_list"
+                        type="button" data-case-number="${fn:escapeXml(case_number)}">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <div class="me-3">
+                                <i class="fas fa-upload fa-lg"></i>
+                            </div>
+                            <div class="text-start">
+                                <div class="fw-medium">Add to RLC Meeting List</div>
+                                <small class="d-block opacity-75">Submit for RLC meeting consideration</small>
+                            </div>
+                        </div>
+                    </button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>
+                            Close
+                        </button>
+                    </div>
+                </div>
+                <input type="hidden" id="lbl_transaction_id" name="lbl_transaction_id">
+            </div>
+        </div>
+    </div>
+</div>
+</c:if>

@@ -2532,6 +2532,90 @@ public class GenerateCaseReports {
 		}
 
 
+		if (request_type.equals("request_to_generate_planning_comments_template")) {
+
+			String case_number = request.getParameter("case_number");
+			String job_number = request.getParameter("job_number");
+			String fullname = (String) session.getAttribute("fullname"); String mac_address = (String) session.getAttribute("mac_address"); String ip_address =  (String) session.getAttribute("ip_address");
+			
+			String division = (String) session.getAttribute("division");
+
+			String designation = (String) session.getAttribute("designation");
+			String business_process_sub_name = request.getParameter("business_process_sub_name");
+			String signature = request.getParameter("signature");
+			String ra_first_line_address = request.getParameter("ra_first_line_address");
+			String ra_second_line_address = request.getParameter("ra_second_line_address");
+			String ra_third_line_address = request.getParameter("ra_third_line_address");
+			String ra_fourth_line_address = request.getParameter("ra_fourth_line_address");
+
+			//System.out.println(request_type);
+
+			String contextPath = cls_url_config.getPublic_docs_upload_location();
+			String case_docs_location = cls_url_config.getCase_upload_location();
+
+			String sign_path = cls_url_config.getSample_sign_location();
+
+			// String contextPath
+			// ="C:\\gelisscans\\scanpdf\\LCGARGACN37542018\\";
+			String pdfFileName = case_number + "_search_report_letter" + timeStamp + ".pdf";
+
+			// String pdfFileName = "timer.pdf";
+
+			// String contextPath =
+			// getServletContext().getRealPath(File.separator);
+			File pdfFile = new File(contextPath + case_number + "/" + pdfFileName);
+			File files_pdf_jackets = new File(contextPath + case_number);
+			String files_pdf_jackets_p = contextPath + case_number + "/" + pdfFileName;
+			// if (!files_pdf_jackets.exists()) {
+			// 	if (files_pdf_jackets.mkdirs()) {
+			// 		// //System.out.println("Multiple directories are created!");
+			// 	} else {
+			// 		//System.out.println("Failed to create multiple directories!");
+			// 	}
+			// }
+
+			try {
+
+				buffer = case_reports_cl.create_planning_comments_template(cls_url_config.getWeb_service_url_ser(),
+							cls_url_config.getWeb_service_url_ser_api_key(), cls_url_config.getDoc_mgt_api(), cls_url_config.getDoc_mgt_api_key(),cls_url_config.getSoftfile_location(),
+							"",case_number, job_number, ra_first_line_address, ra_second_line_address, ra_third_line_address, ra_fourth_line_address, files_pdf_jackets_p, sign_path, case_docs_location, contextPath, fullname, designation);
+
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} catch (JSONException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+	
+		
+		if (buffer != null) {
+			// Set response content type to PDF
+			response.setContentType("application/pdf");
+			
+			// Set the content-disposition header to download the file with the specified name
+			response.addHeader("Content-Disposition", "attachment; filename=" + pdfFileName);
+			
+			// Set the content length of the response based on the buffer length (size of the PDF in bytes)
+			response.setContentLength(buffer.length);
+			
+			// Write the PDF byte array to the output stream to download it
+			response.getOutputStream().write(buffer, 0, buffer.length);
+			
+			// Flush the output stream
+			response.getOutputStream().flush();
+			
+			// Close the output stream
+			response.getOutputStream().close();
+		} else {
+			// Handle the case where the PDF generation failed
+			response.setContentType("text/html");
+			response.getWriter().write("Error generating PDF.");
+		}
+		}
 
 
 		if (request_type.equals("request_to_generate_search_template_upload_search_report")) {

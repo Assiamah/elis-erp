@@ -14173,7 +14173,7 @@ Paragraph reportTitle5 = new Paragraph("LANDS COMMISSION", new Font(FontFamily.T
 			int year = currentTime.getYear();
 
 
-			System.out.print("remark_or_comment3: " + remark_or_comment1);
+			// System.out.print("remark_or_comment3: " + remark_or_comment1);
 			// DateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
 			// Date date = formatter.parse(date1);
 			// String formatted_date_of_registration = formatter.format(date1);
@@ -25149,5 +25149,424 @@ for (Element element : elements) {
 		}
 	return out.toByteArray();
 
+	}
+
+	public byte[] create_planning_comments_template(String web_service_url, String web_service_api_key,String doc_web_service_url, String doc_web_service_api_key,
+			String software_file_location, String case_number, String transactions_number,
+			String job_number, String ra_first_line_address, String ra_second_line_address, String ra_third_line_address, String ra_fourth_line_address,
+			String output_file, String sign_path, String case_docs_location, String public_docs_location, String fullname, String designation)
+			throws IOException, SQLException, JSONException, ParseException {
+		/*
+		 * Font bold = new Font(Font.FontFamily.HELVETICA, 8f, Font.BOLD); Font
+		 * normal = new Font(Font.FontFamily.HELVETICA, 8f, Font.NORMAL);
+		 */
+
+		/// cls_case_management.select_lrd_recodes_for_certificate_by_case_number(case_number);
+
+		JSONObject request_json = new JSONObject();
+
+		request_json.put("transaction_number", transactions_number);
+		request_json.put("job_number", job_number);
+		//System.out.println(request_json.toString());
+		String case_records = cls_case_management
+				.select_lrd_recodes_for_certificate_by_case_number(web_service_url,
+						web_service_api_key,
+						request_json.toString());
+
+		// //System.out.println("Result");
+		// //System.out.println(case_records);
+
+		JSONObject case_obj;
+		case_obj = new JSONObject(case_records);
+
+		String parcel_details = case_obj.get("parcel_details").toString();
+		String transaction_details = case_obj.get("transaction_details").toString();
+		String job_detail = case_obj.get("job_detail").toString();
+		String json_lrd_memorials_section = (String) case_obj.getString("lrd_memorials_section");
+		String client_address = (String) case_obj.getString("client_address");
+		String transaction_approval_details = case_obj.get("transaction_approval_details").toString();
+
+		JSONObject parcel_details_obj;
+		parcel_details_obj = new JSONObject(parcel_details);
+		String glpin = (String) parcel_details_obj.get("glpin").toString();
+		String licensed_surveyor_number = (String) parcel_details_obj.get("licensed_no").toString();
+		String regional_number = (String) parcel_details_obj.get("regional_number").toString();
+		String locality = (String) parcel_details_obj.get("locality").toString();
+		String district = (String) parcel_details_obj.get("district").toString();
+		String region = (String) parcel_details_obj.get("region").toString();
+		String size_of_land = (String) parcel_details_obj.get("land_size").toString();
+		String extent = (String) parcel_details_obj.get("extent").toString();
+		String registry_mapref = (String) parcel_details_obj.get("registry_mapref").toString();
+		String plan_no = (String) parcel_details_obj.get("plan_no").toString();
+		String cc_no = (String) parcel_details_obj.get("cc_no").toString();
+		String ltr_plan_no = (String) parcel_details_obj.get("ltr_plan_no").toString();
+		String locality_class = (String) parcel_details_obj.get("locality_class").toString();
+		String registration_district_number = (String) parcel_details_obj.get("registration_district_number")
+				.toString();
+		String registration_section_number = (String) parcel_details_obj.get("registration_section_number").toString();
+		String registration_block_number = (String) parcel_details_obj.get("registration_block_number").toString();
+		String vr_case_number = (String) parcel_details_obj.get("case_number").toString();
+
+		JSONObject transaction_details_obj;
+		transaction_details_obj = new JSONObject(transaction_details);
+		String ar_name = (String) transaction_details_obj.get("ar_name").toString();
+		String new_case_number = (String) transaction_details_obj.get("case_number").toString();
+		String date_of_document = (String) transaction_details_obj.get("date_of_document").toString();
+		String nature_of_instrument = (String) transaction_details_obj.get("nature_of_instrument").toString();
+		String certificate_number = (String) transaction_details_obj.get("certificate_number").toString();
+
+		String type_of_interest = (String) transaction_details_obj.get("type_of_interest").toString();
+		String type_of_use = (String) transaction_details_obj.get("type_of_use").toString();
+		String volume_number = (String) transaction_details_obj.get("volume_number").toString();
+		String folio_number = (String) transaction_details_obj.get("folio_number").toString();
+		String term = (String) transaction_details_obj.get("term").toString();
+		String commencement_date = (String) transaction_details_obj.get("commencement_date").toString();
+
+		String renewal_term = (String) transaction_details_obj.get("renewal_term").toString();
+		String consideration_fee = (String) transaction_details_obj.get("consideration_fee").toString();
+		String stamp_duty_payable = (String) transaction_details_obj.get("stamp_duty_payable").toString();
+		String assessed_value = (String) transaction_details_obj.get("assessed_value").toString();
+		String parcel_description = (String) transaction_details_obj.get("parcel_description").toString();
+		String plot_number = (String) transaction_details_obj.get("plot_number").toString();
+		// String parcel_description = (String)
+		// transaction_details_obj.get("plot_number").toString();
+		String publicity_date = (String) transaction_details_obj.get("publicity_date").toString();
+
+		String family_of_grantor = (String) transaction_details_obj.get("family_of_grantor").toString();
+
+		String rent_review_period = (String) transaction_details_obj.get("rent_review_period").toString();
+		String annual_rent = (String) transaction_details_obj.get("annual_rent").toString();
+
+		String rent_period_covered = (String) transaction_details_obj.get("rent_period_covered").toString();
+		String rent_review_date = (String) transaction_details_obj.get("rent_review_date").toString();
+		String date_of_first_payment = (String) transaction_details_obj.get("date_of_first_payment").toString();
+		String outstanding_rent = (String) transaction_details_obj.get("outstanding_rent").toString();
+		String remark_or_comment = (String) transaction_details_obj.get("remark_or_comment").toString();
+		String date_of_registration = (String) transaction_details_obj.get("date_of_registration").toString();
+		String case_status = (String) transaction_details_obj.get("case_status").toString();
+		String grantors_name = (String) transaction_details_obj.getString("grantors_name");
+
+		String stool_family_name = (String) transaction_details_obj.get("stool_family_name").toString();
+		// String is_part_of_gelis_area",
+		// transaction_details_obj.get("is_part_of_gelis_area").toString();
+		String stamp_duty_description = (String) transaction_details_obj.get("stamp_duty_description").toString();
+		String certificate_type = (String) transaction_details_obj.get("certificate_type").toString();
+		String case_file_number = (String) transaction_details_obj.get("case_file_number").toString();
+		// String phone_number",
+		// job_detail_obj.get("phone_number").toString();
+		String case_process_stage = (String) transaction_details_obj.get("case_process_stage").toString();
+
+		JSONObject job_detail_obj;
+		job_detail_obj = new JSONObject(job_detail);
+		// String job_number = (String) job_number);
+		String application_stage = (String) job_detail_obj.get("application_stage").toString();
+
+		////System.out.println(job_detail_obj.get("application_stage").toString());
+		String business_process_id = (String) job_detail_obj.get("business_process_id").toString();
+		String business_process_name = (String) job_detail_obj.get("business_process_name").toString();
+		String business_process_sub_id = (String) job_detail_obj.get("business_process_sub_id").toString();
+		String business_process_sub_name = (String) job_detail_obj.get("business_process_sub_name").toString();
+
+		String created_date = (String) job_detail_obj.get("created_date").toString();
+
+		String embossed = (String) job_detail_obj.get("embossed").toString();
+		String remark_or_comment1 = (String) job_detail_obj.get("remark_or_comment").toString();
+		// String remark_or_comment =
+		// (String)job_detail_obj.get("remark_or_comment").toString();
+		String type_of_transaction = "";
+		String approval_status = "0";
+		String officers_grade = "";
+		String report_approved_by = "0";
+		String report_approved_by_id = "0";
+
+		// String job_number = (String) obj_main.getString("job_number");
+		if (transaction_approval_details == null || transaction_approval_details.equals("null")) {
+			// handle null case
+		} else {
+			JSONObject transaction_approval_details_obj =
+					new JSONObject(transaction_approval_details);
+
+			type_of_transaction =
+					transaction_approval_details_obj.optString("type_of_transaction", null);
+			approval_status =
+					transaction_approval_details_obj.optString("approval_status", null);
+			officers_grade =
+					transaction_approval_details_obj.optString("officers_grade", null);
+			report_approved_by =
+					transaction_approval_details_obj.optString("created_by", null);
+			report_approved_by_id =
+					transaction_approval_details_obj.optString("created_by_id", null);
+		}
+
+		ByteArrayOutputStream out_pdf = new ByteArrayOutputStream();
+		// file.;
+		try {
+
+			Document document = new Document(PageSize.A4, 60, 60, 100, 25);
+			PdfWriter writer = PdfWriter.getInstance(document, out_pdf);
+
+			final byte[] watermarkBytes;
+			try (InputStream logoStream = new ClassPathResource("static/assets/images/NewLogo.jpg").getInputStream()) {
+				watermarkBytes = logoStream.readAllBytes();
+			}
+			writer.setPageEvent(new PdfPageEventHelper() {
+				@Override
+				public void onEndPage(PdfWriter writer, Document document) {
+					try {
+						Image watermark = Image.getInstance(watermarkBytes);
+						watermark.scaleToFit(300f, 300f);
+						float x = (document.getPageSize().getWidth() - watermark.getScaledWidth()) / 2;
+						float y = (document.getPageSize().getHeight() - watermark.getScaledHeight()) / 2;
+						watermark.setAbsolutePosition(x, y);
+
+						PdfContentByte under = writer.getDirectContentUnder();
+						PdfGState graphicsState = new PdfGState();
+						graphicsState.setFillOpacity(0.08f);
+						under.saveState();
+						under.setGState(graphicsState);
+						under.addImage(watermark);
+						under.restoreState();
+					} catch (DocumentException | IOException e) {
+						throw new RuntimeException("Unable to add watermark to special publication list", e);
+					}
+				}
+			});
+
+			// document.addHeader("Header", "Header Text");
+
+			HeaderFooterPageEvent event = new HeaderFooterPageEvent();
+			event.extraValue = job_number + " (" + locality + ")";
+			writer.setPageEvent(event);
+
+			document.open();// PDF document opened........
+			PdfContentByte cb = writer.getDirectContent();
+
+
+			BarcodeQRCode barcodeQRCode = new BarcodeQRCode(job_number, 1000, 1000, null);
+			Image codeQrImage = barcodeQRCode.getImage();
+			codeQrImage.scaleAbsolute(90, 90);
+			codeQrImage.setAbsolutePosition(50, 730);
+			// codeQrImage.setAbsolutePosition(420, 690);
+			document.add(codeQrImage);
+
+
+			Image image1 = Image.getInstance(software_file_location + "NewLogo.jpg");
+			// imgPDF2.ScaleToFit(100.0F, 70.0F)
+			image1.scaleToFit(100.0F, 100.0F);
+			image1.setAbsolutePosition(240, 730);
+			// image1.setAbsolutePosition(50, 670);
+			document.add(image1);
+
+			Font font = new Font(FontFamily.TIMES_ROMAN);
+			Font font14pt = new Font(FontFamily.TIMES_ROMAN, 14);
+			Font font10pt = new Font(FontFamily.TIMES_ROMAN, 10);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			BaseFont bfaddress = BaseFont.createFont(BaseFont.TIMES_ROMAN, BaseFont.CP1252, BaseFont.NOT_EMBEDDED);
+			PdfContentByte cbaddress = writer.getDirectContent();
+			cbaddress.beginText();
+			cbaddress.setFontAndSize(bfaddress, 11);
+
+			cbaddress.setTextMatrix(435, 790);
+			cbaddress.showText(web_comp_address);
+			cbaddress.setTextMatrix(435, 778);
+			cbaddress.showText(web_city);
+			cbaddress.setTextMatrix(435, 766);
+			cbaddress.showText(("Tel: " + web_telephone));
+			cbaddress.setTextMatrix(435, 754);
+			cbaddress.showText(("Fax: " + web_fax_number));
+			cbaddress.setTextMatrix(435, 742);
+			cbaddress.showText(("Email: " + web_email));
+			cbaddress.setTextMatrix(435, 730);
+			cbaddress.showText("Web: www.lc.gov.gh");
+
+			cbaddress.setTextMatrix(435, 700);
+			Date now = new Date();
+			// cbaddress.showText("Date: " + now.toGMTString());
+
+			cbaddress.endText();
+
+			PdfContentByte canvas = writer.getDirectContent();
+			canvas.moveTo(0, 690);
+			canvas.lineTo(700, 690);
+			canvas.closePathStroke();
+
+			document.add(new Phrase(Chunk.NEWLINE));
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph p_1 = new Paragraph("LANDS COMMISSION", new Font(FontFamily.TIMES_ROMAN, 16, Font.BOLD));
+			p_1.setAlignment(Element.ALIGN_CENTER);
+			document.add(p_1);
+
+			// document.add(new Phrase(Chunk.NEWLINE));
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			
+			DateFormat dateFormat = new SimpleDateFormat("MMMM dd yyyy");
+			// DateFormat dateFormat = new SimpleDateFormat("dd MMMM yyyy");
+			Date date = new Date();
+			
+			LocalDate localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			int year_c_d = localDate.getYear();
+			int month_c_d = localDate.getMonthValue();
+			int day_c_d = localDate.getDayOfMonth();
+
+			// int currentYear = year_c_d + 1900;
+
+			Paragraph reportTitle3 = new Paragraph(
+					specialNamesMonthDay_short[day_c_d] + " " + getMonth[month_c_d] + ", " + year_c_d,
+					new Font(FontFamily.TIMES_ROMAN, 12));
+			
+			reportTitle3.setAlignment(Element.ALIGN_RIGHT);
+			document.add(reportTitle3);
+
+			Paragraph reportAdd1 = new Paragraph(ra_first_line_address,
+					new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
+			reportAdd1.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportAdd1);
+
+			Paragraph reportAdd2 = new Paragraph(ra_second_line_address,
+					new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
+			reportAdd2.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportAdd2);
+
+			Paragraph reportAdd3 = new Paragraph(ra_third_line_address,
+					new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
+			reportAdd3.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportAdd3);
+
+			Paragraph reportAdd4 = new Paragraph(ra_fourth_line_address,
+					new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
+			reportAdd4.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportAdd4);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph reportSalutation = new Paragraph("Dear Sir/Madam,",
+					new Font(FontFamily.TIMES_ROMAN, 12));
+			reportSalutation.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportSalutation);
+
+			Paragraph reportTitle_title = new Paragraph("RE: " + business_process_sub_name + " OF LAND SITUATE AT " + locality,
+					new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD | Font.UNDERLINE));
+
+			reportTitle_title.setAlignment(Element.ALIGN_CENTER);
+			document.add(reportTitle_title);
+
+			// Paragraph reportTitle_JOB = new Paragraph("Job Number: " + job_number,
+			// 		new Font(FontFamily.TIMES_ROMAN, 12));
+
+			// reportTitle_JOB.setAlignment(Element.ALIGN_CENTER);
+			// document.add(reportTitle_JOB);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+			
+			LocalDateTime localDateTime = LocalDateTime.parse(created_date);
+
+			Month month_c = localDateTime.getMonth();
+			int day_c = localDateTime.getDayOfMonth();
+			int year_c = localDateTime.getYear();
+
+			Paragraph report_note1 = new Paragraph("The above subject matter refers.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note1.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note1);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph report_note2 = new Paragraph("The Public and Vested Lands Management Division (PVLMD) of Lands Commission is Considering the above-mentioned application.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note2.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note2);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph report_note3 = new Paragraph(
+				"I have been directed to request for your comments on the land use zoning of the subject site and its conformity to the approved planning scheme for the area.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note3.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note3);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph report_note4 = new Paragraph(
+				"Attached is a copy of the site plan of the subject site for your perusal.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note4.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note4);
+
+			Paragraph report_note5 = new Paragraph(
+				"Counting on your co-operation.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note5.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note5);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph report_note6 = new Paragraph(
+				"Thank you.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note6.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note6);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			// Get the current date and time
+			LocalDateTime currentTime = LocalDateTime.now();
+			//System.out.println("Current DateTime: " + currentTime);
+
+			LocalDate date1 = currentTime.toLocalDate();
+			//System.out.println("Date : " + date1);
+
+			Month month = currentTime.getMonth();
+			int day = currentTime.getDayOfMonth();
+			int year = currentTime.getYear();
+
+
+
+			Paragraph reportsignpad = new Paragraph(
+					"...........................................................",
+					new Font(FontFamily.TIMES_ROMAN, 12));
+			reportsignpad.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportsignpad);
+
+			Paragraph reportTitle4 = new Paragraph("FOR: REGIONAL LANDS OFFICER",
+					new Font(FontFamily.TIMES_ROMAN, 12));
+			reportTitle4.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportTitle4);
+
+			Paragraph reportoddicer = new Paragraph(fullname, new Font(FontFamily.TIMES_ROMAN, 12));
+			reportoddicer.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportoddicer);
+
+			Paragraph reportOfficerGrader = new Paragraph("("+ designation + ")", new Font(FontFamily.TIMES_ROMAN, 12));
+			reportOfficerGrader.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportOfficerGrader);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph reportTitle5 = new Paragraph("CC: " + ar_name.toUpperCase(),
+					new Font(FontFamily.TIMES_ROMAN, 12));
+			reportTitle5.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportTitle5);
+
+			Paragraph reportTitle6 = new Paragraph(locality.toUpperCase(), new Font(FontFamily.TIMES_ROMAN, 12));
+			reportTitle6.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportTitle6);
+			
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			// Paragraph reportTitle_JOB1 = new Paragraph("Job Number: " + job_number,
+			// 		new Font(FontFamily.TIMES_ROMAN, 12));
+			// reportTitle_JOB1.setAlignment(Element.ALIGN_RIGHT);
+			// document.add(reportTitle_JOB1);
+
+			
+
+			document.close();
+
+			return out_pdf.toByteArray();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return out_pdf.toByteArray(); // Return original PDF if stamping fails
+		}
 	}
 }

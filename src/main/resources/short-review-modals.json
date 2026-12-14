@@ -196,6 +196,12 @@
       "application_notes"
     ]
   },
+  "initial_estate_vetting_lease": {
+    "template": "_gated_workflow_modal_3.jsp",
+    "collections": [
+      "application_notes"
+    ]
+  },
   "instruction_from_lrd_to_smd": {
     "template": "_gated_workflow_modal_2.jsp",
     "collections": []
@@ -229,6 +235,10 @@
     "collections": [
       "application_notes"
     ]
+  },
+  "generate_planning_comments": {
+    "template": "_gated_workflow_modal_3.jsp",
+    "collections": []
   },
   "check_search_report_details": {
     "template": "_gated_workflow_modal_2.jsp",
@@ -291,6 +301,10 @@
     "collections": []
   },
   "inspection_of_site": {
+    "template": "_gated_workflow_modal_2.jsp",
+    "collections": []
+  },
+  "send_message_to_applicant": {
     "template": "_gated_workflow_modal_2.jsp",
     "collections": []
   },
@@ -379,6 +393,12 @@
     "collections": []
   },
   "recommend_execution_of_certificate_rlo": {
+    "template": "_gated_workflow_modal_3.jsp",
+    "collections": [
+      "application_munites"
+    ]
+  },
+  "recommend_lease_document_rlo": {
     "template": "_gated_workflow_modal_3.jsp",
     "collections": [
       "application_munites"

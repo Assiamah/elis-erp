@@ -970,6 +970,71 @@ public class CaseManagementController {
 		return "";
 	}
 
+	@RequestMapping("/rlc_meeting_list_management")
+	@GetMapping
+	public String rlc_meeting_list_management(HttpSession session, Model model, HttpServletRequest request,
+			HttpServletResponse response) {
+		// Check if user allowed for page
+		// HttpSession session = request.getSession();
+
+		String servletName = request.getServletPath();
+		servletName = servletName.replace("/", "");
+		String assigenedmenus = (String) session.getAttribute("menus_com");
+		boolean isFound = false;
+		try {
+			isFound = assigenedmenus.contains(servletName); // true
+		} catch (Exception e) {
+		}
+
+		// Log User out if the user tries to access right not assigned
+		if (!isFound) {
+			request.setAttribute("login", "Please this is not alllowed");
+			//
+			 model.addAttribute("content", "../auth/login.jsp");return "layouts/guest";
+
+		}
+
+		if (request.getRequestedSessionId() != null && !request.isRequestedSessionIdValid()) {
+			// Session is expired
+			request.setAttribute("login", "sessionout");
+			//System.out.println("If Not success");
+			 model.addAttribute("content", "../auth/login.jsp");return "layouts/guest";
+
+		}
+		try {
+
+			cls_casemgt casemgt_web_service = new cls_casemgt();
+			String web_service_response_rlc_meeting = null;
+			// String web_service_response_awaiting_date_list = null;
+			// select_load_application_for_publication_management
+			web_service_response_rlc_meeting = casemgt_web_service
+					.select_load_application_for_rlc_meeting(cls_url_config.getWeb_service_url_ser(),
+							cls_url_config.getWeb_service_url_ser_api_key(),
+							(String) session.getAttribute("regional_code"));
+
+			JSONObject applications_obj;
+			applications_obj = new JSONObject(web_service_response_rlc_meeting);
+
+			String all_list = applications_obj.get("ready_for_rlc_meeting_list").toString();
+
+			Gson googleJson = new Gson();
+			ArrayList javaArrayListFromGSON = googleJson.fromJson(all_list, ArrayList.class);
+
+
+			request.setAttribute("ready_for_rlc_meeting", javaArrayListFromGSON);
+			request.setAttribute("count_for_approved_rlc_meeting_application", applications_obj.get("count_for_approved_rlc_meeting_application".toString()));
+			request.setAttribute("count_for_rejected_rlc_meeting_application", applications_obj.get("count_for_rejected_rlc_meeting_application".toString()));
+			request.setAttribute("page_name", "rlc_meeting_list_management");
+
+					model.addAttribute("content", "../pages/client_application/rlc_meeting_list_management.jsp"); return "layouts/app";
+
+		} catch (JSONException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return "";
+	}
+
 	@RequestMapping("/registration_application_progress_details_cst")
 	@PostMapping
 	public String registration_application_progress_details_cst(HttpSession session, Model model, HttpServletRequest request,

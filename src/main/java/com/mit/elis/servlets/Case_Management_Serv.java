@@ -1387,6 +1387,14 @@ String userid =  (String) session.getAttribute("userid");
 				return web_service_response;
 			}
 
+			if (request_type.equals("add_application_to_rlc_meeting_list")) {
+				String case_number = request.getParameter("case_number");
+				web_service_response = casemgt_cl
+						.add_application_to_rlc_meeting_list(cls_url_config.getWeb_service_url_ser(),
+								cls_url_config.getWeb_service_url_ser_api_key(), case_number);
+				return web_service_response;
+			}
+
 			if (request_type.equals("online_select_application_details_by_job_number")) {
 
 				String job_number = request.getParameter("job_number");
