@@ -1113,7 +1113,7 @@ $('#bill_items_regional_modal').on('hidden.bs.modal', function () {
         let payment_slip_number = json_result.apps_at_division[i].payment_slip_number;
         let payment_mode = json_result.apps_at_division[i].payment_mode;
         let created_date = json_result.apps_at_division[i].created_date;
-       let action = `<a href="javascript:void(0)" data-id="${json_result.apps_at_division[i].job_number}" data-name_full="${json_result.apps_at_division[i].payment_amount}"   data-ref_number="${json_result.apps_at_division[i].ref_number}"  data-app_name="${json_result.apps_at_division[i].lessees_name}"  id="view_bill_items_with_job_number"  
+       let action = `<a href="javascript:void(0)" data-id="${json_result.apps_at_division[i].ref_number}" data-name_full="${json_result.apps_at_division[i].payment_amount}"   data-ref_number="${json_result.apps_at_division[i].ref_number}"  data-app_name="${json_result.apps_at_division[i].lessees_name}"  id="view_bill_items_with_job_number"  
       class="btn btn-secondary">Bill Details <i class="fa fa-cogs"></i></a> `
         
     

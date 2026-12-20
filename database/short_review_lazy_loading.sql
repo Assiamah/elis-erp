@@ -91,10 +91,10 @@ BEGIN
     new_business_process_sub_id := v_job.business_process_sub_id;
 
     vr_application_stage_baby_step :=
-        COALESCE(v_job.application_stage_baby_step, 0);
+        COALESCE(NULLIF(BTRIM(v_job.application_stage_baby_step::TEXT), '')::INTEGER, 0);
 
     vr_application_stage_main_step :=
-        COALESCE(v_job.application_stage_main_step, 0);
+        COALESCE(NULLIF(BTRIM(v_job.application_stage_main_step::TEXT), '')::INTEGER, 0);
 
     vr_application_stage_main_step_code :=
         v_job.application_stage_main_step_code;
@@ -825,7 +825,20 @@ a.modified_date, a.year_created, p.type_of_party FROM csau.party p INNER JOIN cs
 
         'application_requests', CASE WHEN v_section = 'all' OR (v_section = 'modal' AND v_modal_keys ? 'application_requests') THEN to_jsonb(COALESCE(((SELECT array_to_json(array_agg(row_to_json(rl)))
 
-from (SELECT r.rq_id, r.job_purpose, r.job_recieved_by, r.job_recieved_by_id, r.created_on::DATE, r.is_completed, r.request_inbox FROM csau.lc_application_request r WHERE r.job_number = p_job_number) rl))::JSONB, '[]'::JSONB)) ELSE '[]'::JSONB END
+from (SELECT r.rq_id, r.job_purpose, r.job_recieved_by, r.job_recieved_by_id, r.created_on::DATE, r.is_completed, r.request_inbox FROM csau.lc_application_request r WHERE r.job_number = p_job_number) rl))::JSONB, '[]'::JSONB)) ELSE '[]'::JSONB END,
+
+        'rlc_meeting_decision', CASE WHEN v_section = 'all' OR (v_section = 'modal' AND v_modal_keys ? 'rlc_meeting_decision') THEN COALESCE((
+            SELECT jsonb_agg(jsonb_build_object(
+                'job_number', r.job_number,
+                'decision_status', r.decision_status,
+                'decision_note', r.decision_note,
+                'decision_made_by', r.decision_made_by,
+                'decision_date', to_char(r.decision_date, 'DD Mon YYYY | HH12:MI AM')
+            ) ORDER BY r.decision_date DESC NULLS LAST, r.rlc_id DESC)
+            FROM csau.lc_rlc_meeting_list r
+            WHERE r.job_number = p_job_number
+              AND r.decision_status IN ('Approved', 'Rejected')
+        ), '[]'::JSONB) ELSE '[]'::JSONB END
     );
 
     ------------------------------------------------------------------

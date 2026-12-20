@@ -3759,6 +3759,8 @@ document.addEventListener('DOMContentLoaded', function() {
             container = document.querySelector('#newTransactionModal ._gated_workflow_documents');
         } else if (modalType === 'lrd_initial_approval') {
             container = document.querySelector('#lrd_initial_approval ._gated_workflow_documents');
+        } else if (modalType === 'initial_estate_vetting_lease') {
+            container = document.querySelector('#initial_estate_vetting_lease ._gated_workflow_documents');
         } else if (modalType === 'addeditpartyGeneral') {
             container = document.querySelector('#addeditpartyGeneral ._gated_workflow_documents');
         } else if (modalType === 'further_entry') {
@@ -3769,6 +3771,8 @@ document.addEventListener('DOMContentLoaded', function() {
             container = document.querySelector('#enter_transaction_details_for_deed ._gated_workflow_documents');
         } else if (modalType === 'generate_concurrence_certificate') {
             container = document.querySelector('#generate_concurrence_certificate ._gated_workflow_documents');
+        } else if (modalType === 'prepare_offer_letter') {
+            container = document.querySelector('#prepare_offer_letter ._gated_workflow_documents');
         } else if (modalType === 'final_lrd_vetting') {
             container = document.querySelector('#final_lrd_vetting ._gated_workflow_documents');
         } else if (modalType === 'confirm_notation_of_objection') {
@@ -6992,6 +6996,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Function to open PDF modal
     function openPDFModal(file, fileURL) {
+        const parentModal = Array.from(document.querySelectorAll('.modal.show'))
+            .filter(modal => modal.id !== 'pdfViewerModal')
+            .pop();
+        const parentZIndex = parentModal
+            ? (parseInt(window.getComputedStyle(parentModal).zIndex, 10) || 1050)
+            : 1050;
+
         // Create modal HTML
         const modalHTML = `
             <div class="modal fade effect-fade modal-blur" id="pdfViewerModal" tabindex="-1" aria-labelledby="pdfViewerModalLabel" aria-hidden="true" data-bs-backdrop="static">
@@ -7088,20 +7099,34 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         // Get modal instance
-        const modal = new bootstrap.Modal(document.getElementById('pdfViewerModal'));
+        const pdfModalElement = document.getElementById('pdfViewerModal');
+        pdfModalElement.style.zIndex = parentZIndex + 20;
+        const modal = new bootstrap.Modal(pdfModalElement);
         
         // Show modal
         modal.show();
         
         // Initialize PDF.js when modal is shown
-        document.getElementById('pdfViewerModal').addEventListener('shown.bs.modal', function() {
+        pdfModalElement.addEventListener('shown.bs.modal', function() {
+            setTimeout(function() {
+                const backdrop = Array.from(document.querySelectorAll('.modal-backdrop:not(.stacked-backdrop)')).pop();
+                if (backdrop) {
+                    backdrop.style.zIndex = parentZIndex + 10;
+                    backdrop.classList.add('stacked-backdrop', 'pdf-viewer-modal-backdrop');
+                }
+            });
             initializePDFViewer(fileURL);
         });
         
         // Clean up object URL when modal is closed
-        document.getElementById('pdfViewerModal').addEventListener('hidden.bs.modal', function() {
+        pdfModalElement.addEventListener('hidden.bs.modal', function() {
             URL.revokeObjectURL(fileURL);
+            document.querySelectorAll('.modal-backdrop.pdf-viewer-modal-backdrop').forEach(backdrop => backdrop.remove());
+            this.style.zIndex = '';
             this.remove();
+            if (parentModal && parentModal.classList.contains('show')) {
+                document.body.classList.add('modal-open');
+            }
         });
         
         // Download button handler
@@ -14814,6 +14839,10 @@ document.addEventListener('DOMContentLoaded', function() {
         window.loadGatedWorkFlowDocuments('lrd_initial_approval');
     });
 
+    $('#initial_estate_vetting_lease').on('show.bs.modal', function () {
+        window.loadGatedWorkFlowDocuments('initial_estate_vetting_lease');
+    });
+
     $('#addeditpartyGeneral').on('show.bs.modal', function () {
         window.loadGatedWorkFlowDocuments('addeditpartyGeneral');
     });
@@ -14843,6 +14872,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     $('#generate_concurrence_certificate').on('show.bs.modal', function () {
         window.loadGatedWorkFlowDocuments('generate_concurrence_certificate');
+    });
+
+    $('#prepare_offer_letter').on('show.bs.modal', function () {
+        window.loadGatedWorkFlowDocuments('prepare_offer_letter');
     });
 
     $('#confirm_notation_of_objection').on('show.bs.modal', function () {
@@ -15313,6 +15346,162 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Add active state to the clicked row
         $('#lrd_notes_dataTable_3 tbody tr').removeClass('table-active');
+        $(this).closest('tr').addClass('table-active');
+        
+        // Scroll to the note details section
+        $('html, body').animate({
+            scrollTop: $('._gated_workflow_view_notes').offset().top
+        }, 500);
+        
+        // Initialize tooltips for new content
+        $('[data-bs-toggle="tooltip"]').tooltip();
+    });
+    
+    // Handle Print button click
+    $(document).on('click', '#btn_print_note', function() {
+        printNoteDetails();
+    });
+
+    $(document).on('click', '.open-view-notes-4', function(e) {
+        e.preventDefault();
+        
+        // Get data from the clicked button
+        const noteId = $(this).data('target-id');
+        const description = $(this).data('an_description');
+        const createdBy = $(this).data('created_by');
+        const createdDate = $(this).data('created_date');
+        const modifiedBy = $(this).data('modified_by') || createdBy; // Fallback to createdBy if not modified
+        const modifiedDate = $(this).data('modified_date') || createdDate; // Fallback to createdDate if not modified
+        const division = $(this).data('division');
+        const job_number = $(this).data('job_number');
+        const case_number = $(this).data('case_number');
+        
+        // Create the note details HTML
+        const noteDetailsHTML = `
+            <form id="form_view_notes">
+                <!-- Hidden Fields -->
+                <input type="hidden" id="vi_note_id" name="vi_note_id" value="${noteId}">
+                <input type="hidden" id="vi_an_job_number" value="${job_number}">
+                <input type="hidden" id="vi_an_case_number" value="${case_number}">
+                <input type="hidden" id="vi_an_type" value="Normal">
+                
+                <!-- Division Badge -->
+                <div class="mt-3 mb-3">
+                    <label class="form-label small text-muted mb-1">Division</label>
+                    <div>
+                        <span class="badge bg-secondary bg-opacity-10 text-dark p-2">
+                            <i class="fas fa-building me-1"></i>
+                            ${division}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Description Section -->
+                <div class="mb-4">
+                    <div class="form-group">
+                        <label for="vi_note_description" class="form-label fw-medium">
+                            <i class="fas fa-align-left me-1"></i>
+                            Note Description
+                        </label>
+                        <div class="border rounded p-3 bg-light" style="min-height: 150px;">
+                            <div id="vi_note_description" class="note-content">${formatNoteDescription(description) || 'No description available'}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Metadata Section -->
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card border">
+                            <div class="card-header bg-light py-2">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-user-plus me-1"></i>
+                                    Creation Details
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted mb-1">Created By</label>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2">
+                                            <i class="fas fa-user text-primary"></i>
+                                        </div>
+                                        <span id="vi_created_by" class="fw-medium">${createdBy}</span>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted mb-1">Created Date</label>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2">
+                                            <i class="fas fa-calendar text-success"></i>
+                                        </div>
+                                        <span id="vi_created_date" class="fw-medium">${createdDate}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card border">
+                            <div class="card-header bg-light py-2">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-user-edit me-1"></i>
+                                    Modification Details
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted mb-1">Modified By</label>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2">
+                                            <i class="fas fa-user-edit text-info"></i>
+                                        </div>
+                                        <span id="vi_modified_by" class="fw-medium">
+                                            ${modifiedBy === createdBy ? 'No modifications' : modifiedBy}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted mb-1">Modified Date</label>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-2">
+                                            <i class="fas fa-calendar-alt text-warning"></i>
+                                        </div>
+                                        <span id="vi_modified_date" class="fw-medium">
+                                            ${modifiedDate === createdDate ? 'Not modified' : modifiedDate}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <!-- <div class="mt-4 pt-3 border-top">
+                    <div class="d-flex gap-2">
+                    
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="btn_print_note">
+                            <i class="fas fa-print me-1"></i>
+                            Print
+                        </button>
+                        
+                        <button type="button" class="btn btn-primary btn-sm" id="btn_edit_note">
+                            <i class="fas fa-edit me-1"></i>
+                            Edit Note
+                        </button>
+                        
+                    </div>
+                </div> -->
+            </form>
+        `;
+        
+        // Insert the note details into the container
+        $('#noteDetailsContainer_4').html(noteDetailsHTML);
+        
+        // Add active state to the clicked row
+        $('#lrd_notes_dataTable_4 tbody tr').removeClass('table-active');
         $(this).closest('tr').addClass('table-active');
         
         // Scroll to the note details section
@@ -17007,6 +17196,92 @@ document.addEventListener('DOMContentLoaded', function() {
             success: function(pdfBlob) {
                 // Create file object from blob
                 const file = new File([pdfBlob], `Search_Report_${job_number}_${case_number}.pdf`, {
+                    type: "application/pdf",
+                    lastModified: Date.now()
+                });
+                
+                // Create object URL
+                const fileURL = URL.createObjectURL(file);
+                
+                // Open PDF in modal
+                openPDFModal(file, fileURL);
+                
+                // Hide loading indicator
+                hideLoadingIndicator();
+
+                // var blob = new Blob([pdfBlob], {type: "application/pdf"});
+                // var objectUrl = URL.createObjectURL(blob);
+                // window.open(objectUrl);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error generating PDF:', error);
+                hideLoadingIndicator();
+                
+                // Show error message
+                Swal.fire({
+                    title: 'Error',
+                    text: 'Failed to generate PDF document. Please try again.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
+    });
+
+    $('#btn_preview_planning_comments').on('click', function(e) {
+        var job_number = $("#cs_main_job_number").val();
+        var transaction_number = $("#cs_main_transaction_number").val();
+        var case_number = $("#cs_main_case_number").val();
+        var business_process_sub_name = $("#cs_main_business_process_sub_name").val();
+        var locality = $("#cs_main_locality").val();
+        var ra_first_line_address = $("#ra_first_line_address").val();
+        var ra_second_line_address = $("#ra_second_line_address").val();
+        var ra_third_line_address = $("#ra_third_line_address").val();
+        var ra_fourth_line_address = $("#ra_fourth_line_address").val();
+
+        if (!ra_first_line_address || ra_first_line_address.trim() === '') {
+            Swal.fire({
+                title: 'Missing Information',
+                html: `<div class="text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-exclamation-triangle text-warning fa-2x"></i>
+                        </div>
+                        <p>District recipient address is required to generate planning comments</p>
+                        <p class="text-muted small mt-2">Please provide the district recipient address before proceeding</p>
+                    </div>`,
+                icon: 'warning',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#fd7e14'
+            });
+            return;
+        }
+        
+        $.ajax({
+            type: "POST",
+            url: "GenerateCaseReports",
+            data: {
+                request_type: 'request_to_generate_planning_comments_template',
+                job_number:job_number,
+                case_number:transaction_number,
+                business_process_sub_name:business_process_sub_name,
+                //signature:'No',
+                locality:locality,
+                ra_first_line_address: ra_first_line_address,
+                ra_second_line_address: ra_second_line_address,
+                ra_third_line_address: ra_third_line_address,
+                ra_fourth_line_address: ra_fourth_line_address
+            },
+            cache: false,
+            xhrFields: {
+                responseType: 'blob'
+            },
+            beforeSend: function() {
+                // Show loading indicator
+                showLoadingIndicator();
+            },
+            success: function(pdfBlob) {
+                // Create file object from blob
+                const file = new File([pdfBlob], `Planning_Comments_${job_number}_${case_number}.pdf`, {
                     type: "application/pdf",
                     lastModified: Date.now()
                 });
@@ -20602,6 +20877,70 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    function updateStatutoryFeesTotal() {
+        const total = Array.from(document.querySelectorAll('#assessStatutoryFeesForm .statutory-fee-input'))
+            .reduce((sum, input) => sum + (Number.parseFloat(input.value) || 0), 0);
+        const totalElement = document.getElementById('statutory_fees_total');
+        if (totalElement) {
+            totalElement.textContent = total.toLocaleString('en-GH', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+    }
+
+    $(document).on('input change', '#assessStatutoryFeesForm .statutory-fee-input', updateStatutoryFeesTotal);
+    $(document).on('reset', '#assessStatutoryFeesForm', function() {
+        setTimeout(updateStatutoryFeesTotal, 0);
+    });
+    $(document).on('shown.bs.modal', '#assess_statutory_fees', updateStatutoryFeesTotal);
+
+    function populateStatutoryFeesReview() {
+        const feeIds = [
+            'statutory_premium',
+            'statutory_ground_rent',
+            'statutory_plotting_fee',
+            'statutory_regularization_fee',
+            'statutory_development_charge',
+            'statutory_registration_fees'
+        ];
+        let total = 0;
+        let hasAnyFeeValue = false;
+
+        feeIds.forEach(function(id) {
+            const source = document.getElementById(id);
+            const target = document.querySelector('[data-review-fee="' + id + '"]');
+            if (!target) return;
+
+            if (!source || source.value.trim() === '') {
+                target.textContent = '--';
+                return;
+            }
+
+            const amount = Number.parseFloat(source.value);
+            if (!Number.isFinite(amount)) {
+                target.textContent = '--';
+                return;
+            }
+
+            hasAnyFeeValue = true;
+            total += amount;
+            target.textContent = amount.toLocaleString('en-GH', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        });
+
+        const totalElement = document.getElementById('review_statutory_fees_total');
+        if (totalElement) {
+            totalElement.textContent = hasAnyFeeValue
+                ? total.toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                : '--';
+        }
+    }
+
+    $(document).on('shown.bs.modal', '#review_of_statutory_fee', populateStatutoryFeesReview);
+
     $('#submit_print_stamp_bill').on('click', function(e) {
         e.preventDefault();
         
@@ -21375,6 +21714,145 @@ document.addEventListener('DOMContentLoaded', function() {
         $('#inspection_custom_message').trigger('input');
     }, 100);
 
+    // Send a general message to the applicant without changing the application workflow stage.
+    $('#sendMessageToApplicantForm').on('submit', function(e) {
+        e.preventDefault();
+
+        const caseNumber = $('#message_applicant_case_number').text().trim();
+        const jobNumber = $('#message_applicant_job_number').text().trim();
+        const applicantName = $('#message_applicant_name').text().trim();
+        const applicationType = $('#message_applicant_application_type').text().trim();
+        const message = $('#send_message_applicant_custom_message').val().trim();
+        const sendSms = $('#send_message_method_sms').is(':checked');
+        const sendEmail = $('#send_message_method_email').is(':checked');
+        const methods = [];
+        if (sendSms) methods.push('SMS');
+        if (sendEmail) methods.push('Email');
+
+        const errors = [];
+        if (!caseNumber) errors.push('Case number is missing');
+        if (!jobNumber) errors.push('Job number is missing');
+        if (!applicantName) errors.push('Applicant name is missing');
+        if (methods.length === 0) errors.push('Select at least one notification method');
+        if (!message) errors.push('Message cannot be empty');
+
+        if (errors.length) {
+            Swal.fire({
+                title: 'Check the message details',
+                html: `<ul class="text-start mb-0">${errors.map(error => `<li>${escapeHtml(error)}</li>`).join('')}</ul>`,
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        if (message.length > 500) {
+            Swal.fire({
+                title: 'Message Too Long',
+                text: `The message is ${message.length} characters. The maximum is 500.`,
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Send Message to Applicant?',
+            html: `<div class="text-start">
+                    <p>Send this message to <strong>${escapeHtml(applicantName)}</strong> via ${escapeHtml(methods.join(' and '))}?</p>
+                    <div class="card bg-light border-0 mb-3"><div class="card-body py-2">
+                        <div><span class="text-muted">Job:</span> ${escapeHtml(jobNumber)}</div>
+                        <div><span class="text-muted">Case:</span> ${escapeHtml(caseNumber)}</div>
+                        ${applicationType ? `<div><span class="text-muted">Application:</span> ${escapeHtml(applicationType)}</div>` : ''}
+                    </div></div>
+                    <div class="alert alert-info mb-0"><strong>Message preview</strong><div class="small mt-1" style="white-space:pre-wrap">${escapeHtml(message)}</div></div>
+                </div>`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-paper-plane me-2"></i>Send Message',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#198754',
+            reverseButtons: true
+        }).then(function(result) {
+            if (!result.isConfirmed) return;
+
+            Swal.fire({
+                title: 'Sending Message',
+                text: 'Please wait while the applicant is notified.',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: function() { Swal.showLoading(); }
+            });
+
+            $.ajax({
+                type: 'POST',
+                url: 'Case_Management_Serv',
+                dataType: 'json',
+                data: {
+                    request_type: 'send_message_to_applicant',
+                    case_number: caseNumber,
+                    job_number: jobNumber,
+                    applicant_name: applicantName,
+                    application_type: applicationType,
+                    notification_message: message,
+                    notification_methods: JSON.stringify(methods),
+                    send_sms: sendSms ? 1 : 0,
+                    send_email: sendEmail ? 1 : 0,
+                    request_id: $('#request_id').val()
+                },
+                cache: false,
+                success: function(response) {
+                    Swal.close();
+                    if (response && response.success) {
+                        Swal.fire({
+                            title: 'Message Sent',
+                            text: `The message was sent to ${applicantName} via ${methods.join(' and ')}.`,
+                            icon: 'success',
+                            confirmButtonText: 'Done'
+                        }).then(function() {
+                            const modalElement = document.getElementById('send_message_to_applicant');
+                            const modal = modalElement && bootstrap.Modal.getInstance(modalElement);
+                            if (modal) modal.hide();
+                            $('#sendMessageToApplicantForm')[0].reset();
+                            $('#send_message_applicant_char_count').text('0/500');
+                        });
+                        return;
+                    }
+
+                    Swal.fire({
+                        title: 'Message Not Sent',
+                        text: (response && (response.message || response.msg)) || 'The message could not be sent.',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                },
+                error: function(xhr) {
+                    Swal.close();
+                    let response = xhr.responseJSON || null;
+                    if (!response && xhr.responseText) {
+                        try { response = JSON.parse(xhr.responseText); } catch (parseError) { response = null; }
+                    }
+                    Swal.fire({
+                        title: 'Message Not Sent',
+                        text: (response && (response.message || response.msg)) || 'The message service could not be reached.',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                }
+            });
+        });
+    });
+
+    $('#send_message_applicant_custom_message').on('input', function() {
+        const count = $(this).val().length;
+        const $counter = $('#send_message_applicant_char_count');
+        $counter.text(`${count}/500`).removeClass('text-warning text-danger text-muted');
+        $counter.addClass(count >= 500 ? 'text-danger' : count > 450 ? 'text-warning' : 'text-muted');
+    });
+
+    $('#send_message_applicant_custom_message').trigger('input');
+
     $('#btn_generate_smd_barcode_new_address_code').on('click', function(e) {
         var job_number = $("#cs_main_job_number").val();
         var case_number = $("#cs_main_transaction_number").val();
@@ -21411,7 +21889,144 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
     $(document).on('click', '.btn_send_inspection_request', function() {
-        $("#inspection_of_site").modal("show");
+        const inspectionModal = document.getElementById('inspection_of_site');
+        const parentModal = this.closest('.modal');
+        const $inspectionModal = $('#inspection_of_site');
+
+        if (!inspectionModal || !$inspectionModal.length) return;
+
+        const highestZ = Math.max(
+            ...Array.from(document.querySelectorAll('.modal.show'))
+                .map(modal => parseInt(window.getComputedStyle(modal).zIndex, 10) || 1050),
+            1050
+        );
+
+        $inspectionModal.css('z-index', highestZ + 10);
+        $inspectionModal.off('.inspectionModalStack');
+        $inspectionModal.one('shown.bs.modal.inspectionModalStack', function() {
+            setTimeout(function() {
+                $('.modal-backdrop').not('.stacked-backdrop').last()
+                    .css('z-index', highestZ + 5)
+                    .addClass('stacked-backdrop inspection-modal-backdrop');
+            });
+        });
+        $inspectionModal.one('hidden.bs.modal.inspectionModalStack', function() {
+            $(this).css('z-index', '');
+            $('.modal-backdrop.inspection-modal-backdrop').remove();
+            if (parentModal && parentModal.classList.contains('show')) {
+                $('body').addClass('modal-open');
+            }
+        });
+
+        $inspectionModal.modal('show');
+    });
+
+    $(document).on('click', '#lc_btn_add_to_rlc_meeting_list', function(e) {
+        e.preventDefault();
+
+        const $button = $(this);
+        const caseNumber = String($button.data('case-number') || '').trim().toUpperCase();
+        if (caseNumber.length < 10) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Invalid Case Number',
+                text: 'A valid case number is required to add this application to the RLC meeting list.',
+                confirmButtonColor: '#d33'
+            });
+            return;
+        }
+
+        Swal.fire({
+            icon: 'question',
+            title: 'Add to RLC Meeting List?',
+            text: 'Confirm that you want to submit this application for RLC meeting consideration.',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, add application',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#198754',
+            cancelButtonColor: '#6c757d'
+        }).then(function(result) {
+            if (!result.isConfirmed) return;
+
+            $button.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Adding to RLC Meeting List...');
+            $.ajax({
+                type: 'POST',
+                url: 'Case_Management_Serv',
+                data: {
+                    request_type: 'add_application_to_rlc_meeting_list',
+                    case_number: caseNumber
+                },
+                success: function(response) {
+                if (parseInt(response, 10) === 1) {
+                    const modalElement = document.getElementById('add_application_to_rlc_meeting_list');
+                    if (modalElement && window.bootstrap) {
+                        bootstrap.Modal.getOrCreateInstance(modalElement).hide();
+                    }
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Added!',
+                        text: 'Application added to the RLC meeting list.',
+                        confirmButtonColor: '#3085d6'
+                    }).then(function() {
+                        location.reload(true);
+                    });
+                    return;
+                }
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Unable to Add Application',
+                    text: typeof response === 'string' && response.trim()
+                        ? response
+                        : 'The application could not be added to the RLC meeting list.',
+                    confirmButtonColor: '#d33'
+                });
+                    $button.prop('disabled', false).html('<div class="d-flex align-items-center justify-content-center"><div class="me-3"><i class="fas fa-upload fa-lg"></i></div><div class="text-start"><div class="fw-medium">Add to RLC Meeting List</div><small class="d-block opacity-75">Submit for RLC meeting consideration</small></div></div>');
+                },
+                error: function() {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Failed to connect to the server. Please try again.',
+                    confirmButtonColor: '#d33'
+                });
+                    $button.prop('disabled', false).html('<div class="d-flex align-items-center justify-content-center"><div class="me-3"><i class="fas fa-upload fa-lg"></i></div><div class="text-start"><div class="fw-medium">Add to RLC Meeting List</div><small class="d-block opacity-75">Submit for RLC meeting consideration</small></div></div>');
+                }
+            });
+        });
+    });
+
+    $(document).on('click', '.btn_generate_planning_comments', function() {
+        const inspectionModal = document.getElementById('generate_planning_comments');
+        const parentModal = this.closest('.modal');
+        const $inspectionModal = $('#generate_planning_comments');
+
+        if (!inspectionModal || !$inspectionModal.length) return;
+
+        const highestZ = Math.max(
+            ...Array.from(document.querySelectorAll('.modal.show'))
+                .map(modal => parseInt(window.getComputedStyle(modal).zIndex, 10) || 1050),
+            1050
+        );
+
+        $inspectionModal.css('z-index', highestZ + 10);
+        $inspectionModal.off('.planningCommentModalStack');
+        $inspectionModal.one('shown.bs.modal.planningCommentModalStack', function() {
+            setTimeout(function() {
+                $('.modal-backdrop').not('.stacked-backdrop').last()
+                    .css('z-index', highestZ + 5)
+                    .addClass('stacked-backdrop planning-comment-modal-backdrop');
+            });
+        });
+        $inspectionModal.one('hidden.bs.modal.planningCommentModalStack', function() {
+            $(this).css('z-index', '');
+            $('.modal-backdrop.planning-comment-modal-backdrop').remove();
+            if (parentModal && parentModal.classList.contains('show')) {
+                $('body').addClass('modal-open');
+            }
+        });
+
+        $inspectionModal.modal('show');
     });
 
      $(document).on('click', '.btn_ground_rent', function() {
@@ -31352,6 +31967,772 @@ document.addEventListener('DOMContentLoaded', function() {
         $('#obj_objector_name_text').text(objectionObjectorName);
 
         $('#edit_objection_modal').modal('show');
+    });
+
+    let prepareOfferLetterQuill = null;
+
+    function initializePrepareOfferLetterEditor() {
+        const editor = document.getElementById('offer_letter_template_content');
+        if (!editor || prepareOfferLetterQuill || typeof Quill === 'undefined') return;
+
+        prepareOfferLetterQuill = new Quill(editor, {
+            theme: 'snow',
+            placeholder: 'Compose the offer letter content for the selected type…',
+            modules: {
+                toolbar: [
+                    [{ header: [1, 2, 3, false] }],
+                    ['bold', 'italic', 'underline'],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    [{ align: [] }],
+                    ['link'],
+                    ['clean']
+                ]
+            }
+        });
+    }
+
+    function getOfferLetterNoteContext() {
+        const modal = document.getElementById('prepare_offer_letter');
+        return {
+            modal: modal,
+            jobNumber: (modal && modal.dataset.jobNumber) || $('#cs_main_job_number').val(),
+            caseNumber: $('#cs_main_transaction_number').val() || (modal && modal.dataset.caseNumber),
+            transactionNumber: $('#cs_main_transaction_number').val() || (modal && modal.dataset.caseNumber),
+            processName: (modal && modal.dataset.businessProcessName) || $('#cs_main_business_process_name').val(),
+            processSubName: (modal && modal.dataset.processSubName) || $('#cs_main_business_process_sub_name').val()
+        };
+    }
+
+    function parseOfferLetterNoteResponse(response) {
+        let parsed = response;
+        if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+        if (parsed && typeof parsed.result === 'string') parsed = JSON.parse(parsed.result);
+        return parsed;
+    }
+
+    function preserveOfferLetterTabSpacing(html) {
+        // HTML collapses tabs and repeated spaces. Use NBSPs so Quill keeps the
+        // visual tab spacing when saved content is loaded back into the editor.
+        return String(html || '').replace(/\t/g, '\u00a0\u00a0\u00a0\u00a0');
+    }
+
+    function loadSavedOfferLetterContent() {
+        initializePrepareOfferLetterEditor();
+        if (!prepareOfferLetterQuill) return;
+
+        const context = getOfferLetterNoteContext();
+        if (!context.jobNumber || !context.caseNumber) return;
+
+        prepareOfferLetterQuill.setText('');
+        const selectedOfferType = $('#offer_letter_type').val() || '';
+        $.ajax({
+            type: 'POST',
+            url: 'GenerateCaseReports',
+            dataType: 'json',
+            data: {
+                request_type: 'save_load_offer_letter_content',
+                action: 'load',
+                job_number: context.jobNumber,
+                case_number: context.caseNumber,
+                transaction_number: context.transactionNumber,
+                offer_type: selectedOfferType,
+                business_process_name: context.processName,
+                business_process_sub_name: context.processSubName
+            },
+            cache: false
+        }).done(function (response) {
+            try {
+                const result = parseOfferLetterNoteResponse(response);
+                if (!result || result.success !== true || !result.note) return;
+                const note = result.note;
+                if (note.type_of_compose_note) $('#offer_letter_type').val(note.type_of_compose_note);
+                const content = preserveOfferLetterTabSpacing(note.remarks_or_notes || '');
+                const delta = prepareOfferLetterQuill.clipboard.convert({ html: content });
+                prepareOfferLetterQuill.setContents(delta, 'silent');
+            } catch (error) {
+                console.error('Unable to load saved offer letter content:', error);
+            }
+        }).fail(function (xhr) {
+            console.error('Unable to load saved offer letter content:', xhr.status, xhr.responseText);
+        });
+    }
+
+    $(document).on('click', '#btn_save_offer_letter_content', function () {
+        const button = this;
+        const context = getOfferLetterNoteContext();
+        const offerType = $('#offer_letter_type').val();
+        const content = prepareOfferLetterQuill ? prepareOfferLetterQuill.root.innerHTML.trim() : '';
+        const contentText = prepareOfferLetterQuill ? prepareOfferLetterQuill.getText().trim() : '';
+
+        if (!context.jobNumber || !context.caseNumber || !offerType || !contentText) {
+            Swal.fire('Content required', 'Select an offer type and compose content before saving.', 'warning');
+            return;
+        }
+
+        const originalHtml = button.innerHTML;
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving…';
+        $.ajax({
+            type: 'POST',
+            url: 'GenerateCaseReports',
+            dataType: 'json',
+            data: {
+                request_type: 'save_load_offer_letter_content',
+                action: 'save',
+                job_number: context.jobNumber,
+                case_number: context.caseNumber,
+                transaction_number: context.transactionNumber,
+                offer_type: offerType,
+                remarks_or_notes: content,
+                business_process_name: context.processName,
+                business_process_sub_name: context.processSubName
+            },
+            cache: false
+        }).done(function (response) {
+            try {
+                const result = parseOfferLetterNoteResponse(response);
+                if (!result || result.success !== true) {
+                    throw new Error((result && result.message) || 'Unable to save offer letter content.');
+                }
+                Swal.fire({
+                    title: 'Content saved',
+                    text: 'The offer letter content is saved for this job and offer type.',
+                    icon: 'success',
+                    timer: 1800,
+                    showConfirmButton: false
+                });
+            } catch (error) {
+                Swal.fire('Save failed', error.message || 'Unable to save offer letter content.', 'error');
+            }
+        }).fail(function (xhr) {
+            Swal.fire('Save failed', xhr.responseText || 'Unable to save offer letter content.', 'error');
+        }).always(function () {
+            button.disabled = false;
+            button.innerHTML = originalHtml;
+        });
+    });
+
+    function loadOfferLetterTemplateContent(offerType, button) {
+        const modal = document.getElementById('prepare_offer_letter');
+        const jobNumber = (modal && modal.dataset.jobNumber) || $('#cs_main_job_number').val();
+        const caseNumber = $('#cs_main_transaction_number').val() || (modal && modal.dataset.caseNumber);
+        const processSubName = (modal && modal.dataset.processSubName) || $('#cs_main_business_process_sub_name').val();
+        const composeButton = $(button);
+
+        if (!jobNumber || !caseNumber || !offerType) {
+            Swal.fire('Application details missing', 'Job number, case number, and offer type are required to compose the template.', 'warning');
+            return;
+        }
+
+        Swal.fire({
+            title: 'Compose Offer Letter?',
+            text: 'The selected document based template will replace the current editor content.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Compose Offer Letter',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#0d6efd'
+        }).then(function (result) {
+            if (!result.isConfirmed) return;
+
+            const originalHtml = composeButton.html();
+            composeButton.prop('disabled', true).html('<span class="mdi mdi-loading mdi-spin me-1"></span>Composing…');
+            $.ajax({
+                type: 'POST',
+                url: 'GenerateCaseReports',
+                dataType: 'text',
+                data: {
+                    request_type: 'request_to_compose_offer_letter_template',
+                    job_number: jobNumber,
+                    case_number: caseNumber,
+                    business_process_sub_name: processSubName,
+                    offer_type: offerType
+                },
+                cache: false
+            }).done(function (response) {
+                initializePrepareOfferLetterEditor();
+                if (!prepareOfferLetterQuill || !response || !response.trim()) {
+                    Swal.fire('Template unavailable', 'The server returned no template content for this offer type.', 'error');
+                    return;
+                }
+                const delta = prepareOfferLetterQuill.clipboard.convert({ html: preserveOfferLetterTabSpacing(response) });
+                prepareOfferLetterQuill.setContents(delta, 'user');
+                prepareOfferLetterQuill.focus();
+                Swal.fire({
+                    title: 'Template loaded',
+                    text: 'Review and edit the offer letter content before generating the PDF.',
+                    icon: 'success',
+                    timer: 1800,
+                    showConfirmButton: false
+                });
+            }).fail(function (xhr) {
+                const message = xhr.responseText || 'Unable to compose the offer letter template.';
+                Swal.fire('Composition failed', message, 'error');
+            }).always(function () {
+                composeButton.prop('disabled', false).html(originalHtml);
+            });
+        });
+    }
+
+    $('#prepare_offer_letter').on('shown.bs.modal', function () {
+        initializePrepareOfferLetterEditor();
+        loadSavedOfferLetterContent();
+    });
+
+    $(document).on('click', '#btn_compose_offer_letter_template', function () {
+        const offerType = $('#offer_letter_type').val();
+        if (!offerType) {
+            Swal.fire('Select an offer type', 'Choose an offer letter type before composing its content.', 'warning');
+            return;
+        }
+        initializePrepareOfferLetterEditor();
+        loadOfferLetterTemplateContent(offerType, this);
+        if (prepareOfferLetterQuill) {
+            prepareOfferLetterQuill.focus();
+        } else {
+            Swal.fire('Editor unavailable', 'The offer letter editor could not be initialized.', 'error');
+        }
+    });
+
+    $(document).on('click', '#btn_generate_offer_letter', function () {
+        const button = this;
+        const modal = document.getElementById('prepare_offer_letter');
+        const jobNumber = modal && modal.dataset.jobNumber;
+        // const caseNumber = modal && modal.dataset.caseNumber;
+        const caseNumber = $('#cs_main_transaction_number').val() || (modal && modal.dataset.caseNumber);
+        const processSubName = modal && modal.dataset.processSubName;
+        const offerType = $('#offer_letter_type').val();
+        const offerLetterContent = prepareOfferLetterQuill ? prepareOfferLetterQuill.root.innerHTML.trim() : '';
+
+        if (!jobNumber || !caseNumber || !processSubName || !offerType) {
+            Swal.fire('Application details missing', 'Confirm the job and case details, and select an offer letter type.', 'error');
+            return;
+        }
+        if (!offerLetterContent || offerLetterContent === '<p><br></p>') {
+            Swal.fire('Template content required', 'Compose the offer letter content before generating the PDF.', 'warning');
+            return;
+        }
+
+        button.disabled = true;
+        if (typeof showLoadingIndicator === 'function') showLoadingIndicator();
+
+        $.ajax({
+            type: 'POST',
+            url: 'GenerateCaseReports',
+            data: {
+                request_type: 'request_to_generate_offer_letter',
+                job_number: jobNumber,
+                case_number: caseNumber,
+                ir_business_process_sub_name: processSubName,
+                offer_letter_type: offerType,
+                offer_letter_content: offerLetterContent
+            },
+            cache: false,
+            xhrFields: { responseType: 'blob' },
+            success: function (pdfBlob) {
+                if (!pdfBlob || (pdfBlob.type && !pdfBlob.type.toLowerCase().includes('application/pdf'))) {
+                    if (typeof hideLoadingIndicator === 'function') hideLoadingIndicator();
+                    button.disabled = false;
+                    Swal.fire('Offer letter unavailable', 'The server did not return a PDF offer letter.', 'error');
+                    return;
+                }
+
+                const file = new File([pdfBlob], 'Offer_Letter_' + jobNumber + '_' + caseNumber + '.pdf', {
+                    type: 'application/pdf',
+                    lastModified: Date.now()
+                });
+                const fileURL = URL.createObjectURL(file);
+                if (typeof hideLoadingIndicator === 'function') hideLoadingIndicator();
+                button.disabled = false;
+                openPDFModal(file, fileURL);
+            },
+            error: function () {
+                if (typeof hideLoadingIndicator === 'function') hideLoadingIndicator();
+                button.disabled = false;
+                Swal.fire('Offer letter generation failed', 'Unable to generate the offer letter. Please try again.', 'error');
+            }
+        });
+    });
+
+    let reviewOfferLetterNote = null;
+
+    $('#review_offer_letter').on('shown.bs.modal', function () {
+        const modal = this;
+        const status = $('#review_offer_letter_status');
+        const button = $('#btn_review_generate_offer_letter');
+        const jobNumber = modal.dataset.jobNumber || $('#cs_main_job_number').val();
+        const caseNumber = $('#cs_main_transaction_number').val() || modal.dataset.caseNumber;
+        const processName = modal.dataset.businessProcessName || $('#cs_main_business_process_name').val();
+        const processSubName = modal.dataset.processSubName || $('#cs_main_business_process_sub_name').val();
+
+        reviewOfferLetterNote = null;
+        button.prop('disabled', true);
+        status.removeClass('text-danger text-success').text('Loading saved offer letter content…');
+        if (!jobNumber || !caseNumber) {
+            status.addClass('text-danger').text('Job number or case number is missing.');
+            return;
+        }
+
+        $.ajax({
+            type: 'POST',
+            url: 'GenerateCaseReports',
+            dataType: 'json',
+            data: {
+                request_type: 'save_load_offer_letter_content',
+                action: 'load',
+                job_number: jobNumber,
+                case_number: caseNumber,
+                transaction_number: caseNumber,
+                business_process_name: processName,
+                business_process_sub_name: processSubName
+            },
+            cache: false
+        }).done(function (response) {
+            try {
+                const result = parseOfferLetterNoteResponse(response);
+                const note = result && result.note;
+                if (!result || result.success !== true || !note || !note.type_of_compose_note || !note.remarks_or_notes) {
+                    status.addClass('text-danger').text('No saved offer letter content was found for this job.');
+                    return;
+                }
+                reviewOfferLetterNote = note;
+                status.removeClass('text-danger').addClass('text-success')
+                    .text('Saved ' + note.type_of_compose_note + ' content is ready to generate.');
+                button.prop('disabled', false);
+            } catch (error) {
+                status.addClass('text-danger').text('Unable to read the saved offer letter content.');
+                console.error('Unable to load saved offer letter for review:', error);
+            }
+        }).fail(function (xhr) {
+            status.addClass('text-danger').text('Unable to load saved offer letter content.');
+            console.error('Offer letter review load failed:', xhr.status, xhr.responseText);
+        });
+    });
+
+    $(document).on('click', '#btn_review_generate_offer_letter', function () {
+        const button = this;
+        const modal = document.getElementById('review_offer_letter');
+        const jobNumber = (modal && modal.dataset.jobNumber) || $('#cs_main_job_number').val();
+        const caseNumber = $('#cs_main_transaction_number').val() || (modal && modal.dataset.caseNumber);
+        const processSubName = (modal && modal.dataset.processSubName) || $('#cs_main_business_process_sub_name').val();
+
+        if (!jobNumber || !caseNumber || !processSubName || !reviewOfferLetterNote) {
+            Swal.fire('Offer letter unavailable', 'Load the saved offer letter content before generating the PDF.', 'warning');
+            return;
+        }
+
+        button.disabled = true;
+        if (typeof showLoadingIndicator === 'function') showLoadingIndicator();
+        $.ajax({
+            type: 'POST',
+            url: 'GenerateCaseReports',
+            data: {
+                request_type: 'request_to_generate_offer_letter',
+                job_number: jobNumber,
+                case_number: caseNumber,
+                ir_business_process_sub_name: processSubName,
+                offer_letter_type: reviewOfferLetterNote.type_of_compose_note,
+                offer_letter_content: reviewOfferLetterNote.remarks_or_notes
+            },
+            cache: false,
+            xhrFields: { responseType: 'blob' },
+            success: function (pdfBlob) {
+                if (!pdfBlob || (pdfBlob.type && !pdfBlob.type.toLowerCase().includes('application/pdf'))) {
+                    Swal.fire('Offer letter unavailable', 'The server did not return a PDF offer letter.', 'error');
+                    return;
+                }
+                const file = new File([pdfBlob], 'Offer_Letter_' + jobNumber + '_' + caseNumber + '.pdf', {
+                    type: 'application/pdf',
+                    lastModified: Date.now()
+                });
+                openPDFModal(file, URL.createObjectURL(file));
+            },
+            error: function () {
+                Swal.fire('Offer letter generation failed', 'Unable to generate the offer letter. Please try again.', 'error');
+            },
+            complete: function () {
+                if (typeof hideLoadingIndicator === 'function') hideLoadingIndicator();
+                button.disabled = false;
+            }
+        });
+    });
+
+    $('#rlc_consideration_and_decision').on('shown.bs.modal', function () {
+        const modal = this;
+        const status = modal.querySelector('#rlcDecisionLoadStatus');
+        const fields = ['rlcDecisionStatus', 'rlcDecisionMadeBy', 'rlcDecisionDate', 'rlcDecisionNote'];
+
+        if (!modal.dataset.jobNumber) {
+            status.textContent = 'The job number is missing. Reload this application and try again.';
+            status.classList.add('text-danger');
+            return;
+        }
+
+        status.textContent = 'Loading decision details…';
+        status.classList.remove('text-danger');
+        fields.forEach(function (id) {
+            modal.querySelector('#' + id).textContent = 'Loading…';
+        });
+
+        $.ajax({
+            url: 'Case_Management_Serv',
+            type: 'POST',
+            dataType: 'text',
+            timeout: 30000,
+            data: {
+                job_number: modal.dataset.jobNumber,
+                request_type: 'select_review_digital_workflow_short'
+            }
+        }).done(function (response) {
+            //console.log('RLC Decision Response:', response);
+            try {
+                const result = typeof response === 'string' ? JSON.parse(response) : response;
+                if (!result || result.success === false) throw new Error('Workflow service returned an unsuccessful response');
+                let decisions = result.rlc_meeting_decision || [];
+                if (typeof decisions === 'string') decisions = JSON.parse(decisions);
+                if (!Array.isArray(decisions)) throw new Error('The RLC decision list was invalid');
+                const decision = decisions[0] || {};
+
+                modal.querySelector('#rlcDecisionStatus').textContent = decision.decision_status || '--';
+                modal.querySelector('#rlcDecisionMadeBy').textContent = decision.decision_made_by || '--';
+                modal.querySelector('#rlcDecisionDate').textContent = decision.decision_date || '--';
+                modal.querySelector('#rlcDecisionNote').textContent = decision.decision_note || '--';
+
+                status.classList.remove('text-danger');
+                status.textContent = modal.querySelector('#rlcDecisionStatus').textContent === '--'
+                    ? 'No RLC decision has been recorded for this application.' : '';
+            } catch (error) {
+                status.classList.add('text-danger');
+                status.textContent = 'Unable to read the RLC decision. Close the modal and try again.';
+                fields.forEach(function (id) {
+                    modal.querySelector('#' + id).textContent = '--';
+                });
+            }
+        }).fail(function (xhr) {
+            status.classList.add('text-danger');
+            status.textContent = xhr.status === 401
+                ? 'Your session expired. Sign in again.'
+                : 'Unable to load the RLC decision. Close the modal and try again.';
+            fields.forEach(function (id) {
+                modal.querySelector('#' + id).textContent = '--';
+            });
+        });
+    });
+
+    $('#frmSaveCollectionForOfferLetter').on('submit', function(e) {
+        e.preventDefault();
+        
+        // Collect form data
+        const col_job_number = $("#cs_main_job_number").val();
+        const col_collected_by_id_type = $("#col_id_type_ol").val();
+        const col_collected_by = $("#col_collected_by_ol").val().trim();
+        const col_collected_by_id_number = $("#col_id_number_ol").val().trim();
+        const col_collected_by_phone_number = $("#col_phone_number_ol").val().trim();
+        const col_collection_notes = $("#collectionNotes_ol").val().trim();
+        
+        // Validation
+        const errors = [];
+        
+        if (!col_job_number) {
+            errors.push('Job Number is required');
+        }
+        
+        if (!col_collected_by) {
+            errors.push('Collector Name is required');
+            $("#col_collected_by_ol").focus();
+        }
+        
+        if (!col_collected_by_id_type) {
+            errors.push('ID Type is required');
+            $("#col_id_type_ol").focus();
+        }
+        
+        if (!col_collected_by_id_number) {
+            errors.push('ID Number is required');
+            $("#col_id_number_ol").focus();
+        }
+        
+        if (!col_collected_by_phone_number) {
+            errors.push('Phone Number is required');
+            $("#col_phone_number_ol").focus();
+        }
+        
+        // Validate phone number format (basic validation)
+        const phoneRegex = /^[0-9\-\+\(\)\s]{10,15}$/;
+        if (col_collected_by_phone_number && !phoneRegex.test(col_collected_by_phone_number)) {
+            errors.push('Please enter a valid phone number');
+        }
+        
+        if (errors.length > 0) {
+            Swal.fire({
+                title: 'Validation Error',
+                html: `<div class="text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-exclamation-triangle text-warning fa-2x"></i>
+                        </div>
+                        <h6 class="mb-2">Please correct the following:</h6>
+                        <div class="alert alert-warning bg-warning bg-opacity-10 border-warning text-start mt-3">
+                            <ul class="mb-0">
+                                ${errors.map(error => `<li>${error}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>`,
+                icon: 'warning',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#fd7e14'
+            });
+            return;
+        }
+        
+        // Show confirmation dialog
+        Swal.fire({
+            title: 'Save Collection Details?',
+            html: `<div class="text-start">
+                    <h6 class="mb-3">Confirm Collection Information</h6>
+                    
+                    <div class="alert alert-info bg-info bg-opacity-10 border-info mb-3">
+                        <div class="d-flex">
+                            <i class="fas fa-user-check me-2 mt-1"></i>
+                            <div>
+                                <strong>Collection Details:</strong>
+                                <ul class="mb-0 ps-3">
+                                    <li><strong>Job Number:</strong> ${col_job_number}</li>
+                                    <li><strong>Collector:</strong> ${col_collected_by}</li>
+                                    <li><strong>ID Type:</strong> ${col_collected_by_id_type}</li>
+                                    <li><strong>ID Number:</strong> ${col_collected_by_id_number}</li>
+                                    <li><strong>Phone:</strong> ${col_collected_by_phone_number}</li>
+                                    <li><strong>Timestamp:</strong> ${new Date().toLocaleString()}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning bg-warning bg-opacity-10 border-warning">
+                        <div class="d-flex">
+                            <i class="fas fa-save me-2 mt-1"></i>
+                            <div>
+                                <strong>Save Action:</strong>
+                                <p class="mb-0 mt-2">This will save the collection details to the system.</p>
+                                <ul class="small mt-1 mb-0">
+                                    <li>Collector information will be recorded</li>
+                                    <li>Collection timestamp will be saved</li>
+                                    <li>Job status may be updated</li>
+                                    <li>Receipt can be printed after saving</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-muted small mt-3">
+                        This information will be used for tracking and verification purposes.
+                    </p>
+                </div>`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-save me-1"></i>Save Details',
+            cancelButtonText: '<i class="fas fa-times me-1"></i>Cancel',
+            confirmButtonColor: '#0d6efd',
+            cancelButtonColor: '#6c757d',
+            width: 600,
+            reverseButtons: true,
+            showLoaderOnConfirm: true,
+            preConfirm: () => {
+                return new Promise((resolve, reject) => {
+                    $.ajax({
+                        type: "POST",
+                        url: "Case_Management_Serv",
+                        data: {
+                            request_type: 'load_save_collection_details_by_job_number_not_set_as_completed',
+                            job_number: col_job_number,
+                            collected_by_id_type: col_collected_by_id_type,
+                            collected_by: col_collected_by,
+                            collected_by_id_number: col_collected_by_id_number,
+                            collected_by_phone_number: col_collected_by_phone_number,
+                            collection_notes: col_collection_notes
+                        },
+                        cache: false,
+                        success: function(response) {
+                            resolve(response);
+                        },
+                        error: function(xhr, status, error) {
+                            reject(error || 'Server error occurred');
+                        }
+                    });
+                });
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const response = result.value;
+                console.log('Save response:', response);
+                
+                try {
+                    // Try to parse JSON response
+                    const jsonResponse = JSON.parse(response);
+                    const isSuccess = jsonResponse.msg === "SUCCESS";
+                    
+                    if (isSuccess) {
+                        // Show success message
+                        Swal.fire({
+                            title: 'Success!',
+                            html: `<div class="text-center">
+                                    <div class="mb-3">
+                                        <i class="fas fa-check-circle text-success fa-3x"></i>
+                                    </div>
+                                    <h6 class="mb-2">Collection Details Saved</h6>
+                                    <p class="text-muted">Collector information has been saved successfully</p>
+                                    
+                                    <div class="alert alert-success bg-success bg-opacity-10 border-success mt-3">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user-check me-2"></i>
+                                            <div>
+                                                <strong>Saved Successfully</strong>
+                                                <div class="small text-muted mt-1">
+                                                    Job: ${col_job_number} • ${new Date().toLocaleTimeString()}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-info bg-info bg-opacity-10 border-info mt-3">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            <div>
+                                                <strong>Next Steps:</strong>
+                                                <ul class="mb-0 mt-1 small">
+                                                    <li>Collection receipt can now be printed</li>
+                                                    <li>Job status has been updated</li>
+                                                    <li>Collector information is recorded</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>`,
+                            icon: 'success',
+                            confirmButtonText: 'Print Receipt',
+                            confirmButtonColor: '#198754',
+                            showCancelButton: true,
+                            cancelButtonText: 'Close Modal',
+                            width: 500
+                        }).then((actionResult) => {
+                            if (actionResult.isConfirmed) {
+                                // Trigger print receipt function
+                                printCollectionReceipt(col_job_number, col_collected_by);
+                            }
+                            
+                            // Close the collection modal
+                            const collectionModal = bootstrap.Modal.getInstance(document.getElementById('enter_details_for_collection_and_print_collection'));
+                            if (collectionModal) {
+                                collectionModal.hide();
+                            }
+                            
+                            // Optional: Show the general message dialog
+                            if ($("#general_message_dialog").length) {
+                                $('#general_message_dialog #general_message_dialog_msg_new').val("Collection details saved successfully");
+                                $("#general_message_dialog").modal('show');
+                            }
+                        });
+                        
+                    } else {
+                        // JSON response but not SUCCESS
+                        Swal.fire({
+                            title: 'Save Failed',
+                            html: `<div class="text-center">
+                                    <div class="mb-3">
+                                        <i class="fas fa-times-circle text-danger fa-3x"></i>
+                                    </div>
+                                    <h6 class="mb-2">Unable to Save Details</h6>
+                                    <p class="text-muted">The system encountered an error</p>
+                                    
+                                    <div class="alert alert-danger bg-danger bg-opacity-10 border-danger mt-3">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>
+                                            <div>
+                                                <strong>Error Response:</strong>
+                                                <div class="small text-muted mt-1">
+                                                    ${jsonResponse.msg || 'Unknown error'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>`,
+                            icon: 'error',
+                            confirmButtonText: 'Try Again',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    }
+                    
+                } catch (e) {
+                    // Response is not JSON or parsing failed
+                    console.error('Response parsing error:', e);
+                    
+                    // Fallback: Check if response contains success message
+                    const isTextSuccess = typeof response === 'string' && 
+                                        (response.toLowerCase().includes('success') || 
+                                        response.toLowerCase().includes('saved'));
+                    
+                    Swal.fire({
+                        title: isTextSuccess ? 'Processed' : 'Save Result',
+                        html: `<div class="text-center">
+                                <div class="mb-3">
+                                    <i class="${isTextSuccess ? 'fas fa-check-circle text-success' : 'fas fa-info-circle text-info'} fa-3x"></i>
+                                </div>
+                                <h5 class="mb-2">${isTextSuccess ? 'Details Saved' : 'Processing Complete'}</h5>
+                                <div class="alert ${isTextSuccess ? 'alert-success' : 'alert-info'} mt-3">
+                                    <pre class="mb-0" style="white-space: pre-wrap; max-height: 200px; overflow: auto;">${response}</pre>
+                                </div>
+                            </div>`,
+                        icon: isTextSuccess ? 'success' : 'info',
+                        confirmButtonText: 'Continue',
+                        confirmButtonColor: isTextSuccess ? '#198754' : '#0dcaf0'
+                    }).then(() => {
+                        // Close the collection modal
+                        const collectionModal = bootstrap.Modal.getInstance(document.getElementById('enter_details_for_collection_and_print_collection'));
+                        if (collectionModal) {
+                            collectionModal.hide();
+                        }
+                    });
+                }
+                
+            } else if (result.dismiss === Swal.DismissReason.cancel) {
+                // User cancelled
+                Swal.fire({
+                    title: 'Cancelled',
+                    html: `<div class="text-center">
+                            <div class="mb-3">
+                                <i class="fas fa-ban text-secondary fa-2x"></i>
+                            </div>
+                            <h6 class="mb-2">Save Cancelled</h6>
+                            <p class="text-muted">Collection details were not saved</p>
+                            <div class="alert alert-secondary mt-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                No changes were made to the system
+                            </div>
+                        </div>`,
+                    icon: 'info',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            }
+        }).catch((error) => {
+            // Handle AJAX error
+            Swal.fire({
+                title: 'Save Failed',
+                html: `<div class="text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-exclamation-circle text-danger fa-3x"></i>
+                        </div>
+                        <h6 class="mb-2">Connection Error</h6>
+                        <p class="text-danger small">${error}</p>
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-server me-2"></i>
+                            <strong>Server Issue:</strong> Please check your connection and try again
+                        </div>
+                    </div>`,
+                icon: 'error',
+                confirmButtonText: 'Retry',
+                confirmButtonColor: '#dc3545'
+            });
+        });
     });
 
 });

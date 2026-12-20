@@ -13,6 +13,7 @@ import ws.casemgt.CSAU_billgeneration;
 import ws.casemgt.Ws_client_application;
 import ws.casemgt.cls_casemgt;
 import ws.casemgt.ws_sms;
+import ws.ws_valueadded_services.cls_valueadded_services;
 import ws.rentmgt.Ws_rent_mgt;
 import ws.users.Ws_users;
 import org.springframework.ui.Model;
@@ -49,6 +50,7 @@ public class Case_Management_Serv {
 	private Ws_url_config cls_url_config;
 
 	Ws_client_application casemgt_cl = new Ws_client_application();
+	cls_valueadded_services vas_cl = new cls_valueadded_services();
 	
 
 	CSAU_billgeneration billgeneration_cl = new CSAU_billgeneration();
@@ -161,6 +163,23 @@ public class Case_Management_Serv {
 			billgeneration_cl.web_office_region = (String) session.getAttribute("web_office_region");
 
 			// //System.out.println(request_type);
+
+			if ("select_review_digital_workflow_short".equals(request_type)) {
+				String job_number = request.getParameter("job_number");
+				if (job_number == null || job_number.trim().isEmpty()) {
+					response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+					return "{\"success\":false,\"message\":\"job_number is required\"}";
+				}
+
+				JSONObject input = new JSONObject();
+				input.put("job_number", job_number.trim());
+				input.put("section", "modal");
+				input.put("collections", new JSONArray().put("rlc_meeting_decision"));
+				return vas_cl.select_review_digital_workflow_short(
+						cls_url_config.getWeb_service_url_ser(),
+						cls_url_config.getWeb_service_url_ser_api_key(),
+						input.toString());
+			}
 
 			if (request_type.equals("update_application_details")) {
 
@@ -1384,6 +1403,38 @@ String userid =  (String) session.getAttribute("userid");
 					//System.out.println(web_service_response);
 				}
 
+				return web_service_response;
+			}
+
+			if (request_type.equals("add_application_to_rlc_meeting_list")) {
+				String case_number = request.getParameter("case_number");
+				web_service_response = casemgt_cl
+						.add_application_to_rlc_meeting_list(cls_url_config.getWeb_service_url_ser(),
+								cls_url_config.getWeb_service_url_ser_api_key(), case_number);
+				return web_service_response;
+			}
+
+			if (request_type.equals("update_rlc_meeting_decision")) {
+				String decision_status = request.getParameter("decision_status");
+				String decision_note = request.getParameter("decision_note");
+				String job_numbers = request.getParameter("job_numbers");
+				if (!"Approved".equals(decision_status) && !"Rejected".equals(decision_status)) {
+					return "0";
+				}
+				if (decision_note == null || decision_note.trim().isEmpty() || job_numbers == null) {
+					return "0";
+				}
+
+				JSONObject decision_request = new JSONObject();
+				decision_request.put("job_numbers", new JSONArray(job_numbers));
+				decision_request.put("decision_status", decision_status);
+				decision_request.put("decision_note", decision_note.trim());
+				decision_request.put("fullname", session.getAttribute("fullname"));
+				decision_request.put("userid", session.getAttribute("userid"));
+				decision_request.put("regional_code", session.getAttribute("regional_code"));
+				web_service_response = casemgt_cl.update_rlc_meeting_decision(
+						cls_url_config.getWeb_service_url_ser(),
+						cls_url_config.getWeb_service_url_ser_api_key(), decision_request.toString());
 				return web_service_response;
 			}
 
@@ -8658,6 +8709,39 @@ obj.put("mac_address", mac_address); obj.put("ip_address", ip_address);
 				obj.put("modified_by_id", modified_by_id);
 				obj.put("collection_issued_by_id", modified_by_id);
 				web_service_response = casemgt_cl.load_save_collection_details_by_job_number(
+						cls_url_config.getWeb_service_url_ser(), cls_url_config.getWeb_service_url_ser_api_key(),
+						obj.toString());
+
+				return web_service_response;
+			}
+
+			
+
+			if (request_type.equals("load_save_collection_details_by_job_number_not_set_as_completed")) {
+				String job_number = request.getParameter("job_number");
+				String collected_by_id_type = request.getParameter("collected_by_id_type");
+				String collected_by = request.getParameter("collected_by");
+				String collected_by_id_number = request.getParameter("collected_by_id_number");
+				String collected_by_phone_number = request.getParameter("collected_by_phone_number");
+				String collection_notes = request.getParameter("collection_notes");
+
+				String modified_by = (String) session.getAttribute("fullname");
+				String modified_by_id = (String) session.getAttribute("userid");
+
+
+				JSONObject obj = new JSONObject();
+
+				obj.put("collected_by_id_type", collected_by_id_type);
+				obj.put("collected_by", collected_by);
+				obj.put("collected_by_id_number", collected_by_id_number);
+				obj.put("collected_by_phone_number", collected_by_phone_number);
+				obj.put("modified_by", modified_by);
+				obj.put("job_number", job_number);
+				obj.put("modified_by_id", modified_by_id);
+				obj.put("collection_issued_by_id", modified_by_id);
+				obj.put("collection_notes", collection_notes);
+
+				web_service_response = casemgt_cl.load_save_collection_details_by_job_number_not_set_as_completed(
 						cls_url_config.getWeb_service_url_ser(), cls_url_config.getWeb_service_url_ser_api_key(),
 						obj.toString());
 

@@ -21,13 +21,16 @@ import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
+import org.jsoup.safety.Safelist;
 import org.jfree.chart.plot.Plot;
 import org.jsoup.Jsoup;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -151,6 +154,61 @@ public class cls_casemgt_reports {
 				.replace("'", "&#39;");
 	}
 
+	private static String offerTemplateField(String value) {
+		if (value == null || value.isBlank() || "null".equalsIgnoreCase(value.trim())) {
+			return "";
+		}
+		return escapeHtml(value.trim());
+	}
+
+	private static String offerTemplateDate(String value) {
+		if (value == null || value.isBlank() || "null".equalsIgnoreCase(value.trim())) {
+			return "";
+		}
+		String datePart = value.trim().split("[T ]", 2)[0];
+		try {
+			LocalDate date = LocalDate.parse(datePart);
+			int day = date.getDayOfMonth();
+			String suffix = day % 100 >= 11 && day % 100 <= 13 ? "th"
+					: switch (day % 10) {
+						case 1 -> "st";
+						case 2 -> "nd";
+						case 3 -> "rd";
+						default -> "th";
+					};
+			return day + suffix + " " + date.format(DateTimeFormatter.ofPattern("MMMM, yyyy", Locale.ENGLISH));
+		} catch (DateTimeParseException ignored) {
+			return escapeHtml(datePart);
+		}
+	}
+
+	private static String offerTemplateTerm(String value) {
+		String cleaned = offerTemplateField(value);
+		if (cleaned.isBlank()) {
+			return "";
+		}
+		try {
+			long years = Long.parseLong(value.trim());
+			return numberToWords(years) + " (" + years + ") years";
+		} catch (NumberFormatException ignored) {
+			return cleaned;
+		}
+	}
+
+	private static String numberToWords(long number) {
+		if (number < 0 || number > 999999) {
+			return Long.toString(number);
+		}
+		String[] small = { "Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+				"Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen",
+				"Eighteen", "Nineteen" };
+		String[] tens = { "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety" };
+		if (number < 20) return small[(int) number];
+		if (number < 100) return tens[(int) (number / 10)] + (number % 10 == 0 ? "" : "-" + small[(int) (number % 10)].toLowerCase(Locale.ENGLISH));
+		if (number < 1000) return small[(int) (number / 100)] + " Hundred" + (number % 100 == 0 ? "" : " " + numberToWords(number % 100));
+		return numberToWords(number / 1000) + " Thousand" + (number % 1000 == 0 ? "" : " " + numberToWords(number % 1000));
+	}
+
 	private static String buildArNameTemplateMarkup(String arName) {
 		if (arName == null || arName.isEmpty()) {
 			return "";
@@ -170,6 +228,20 @@ public class cls_casemgt_reports {
 				.escapeMode(org.jsoup.nodes.Entities.EscapeMode.xhtml)
 				.prettyPrint(false));
 		return document.body().html();
+	}
+
+	private static String normalizeOfferLetterHtml(String htmlFragment) {
+		Safelist offerLetterSafelist = Safelist.relaxed()
+				.addAttributes("p", "class")
+				.addAttributes("h1", "class")
+				.addAttributes("h2", "class")
+				.addAttributes("h3", "class")
+				.addAttributes("ol", "class")
+				.addAttributes("ul", "class")
+				.addAttributes("li", "class")
+				.addAttributes("span", "class")
+				.addAttributes("a", "class");
+		return normalizeHtmlForXmlWorker(Jsoup.clean(htmlFragment, offerLetterSafelist));
 	}
 
 	private static void appendArNameStyledText(Phrase targetPhrase, String content, Font font, String arName) {
@@ -13461,8 +13533,8 @@ private boolean isValidJsonArrayString(
 			cbaddress.endText();
 
 			PdfContentByte canvas = writer.getDirectContent();
-			canvas.moveTo(20, 690);
-			canvas.lineTo(700, 690);
+			canvas.moveTo(0, 690);
+			canvas.lineTo(PageSize.A4.getWidth(), 690);
 			canvas.closePathStroke();
 
 			// document.add(new Phrase(Chunk.NEWLINE));
@@ -14173,7 +14245,7 @@ Paragraph reportTitle5 = new Paragraph("LANDS COMMISSION", new Font(FontFamily.T
 			int year = currentTime.getYear();
 
 
-			System.out.print("remark_or_comment3: " + remark_or_comment1);
+			// System.out.print("remark_or_comment3: " + remark_or_comment1);
 			// DateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
 			// Date date = formatter.parse(date1);
 			// String formatted_date_of_registration = formatter.format(date1);
@@ -17997,6 +18069,7 @@ Paragraph reportTitle5 = new Paragraph("LANDS COMMISSION", new Font(FontFamily.T
 	public byte[] create_offer_letter(String web_service_url, String web_service_api_key, String software_file_location,
 			String case_number, String job_number,
 			String ir_business_process_sub_name,
+			String offer_letter_type, String offer_letter_content,
 			String login_user, String output_file) throws IOException, SQLException, JSONException, ParseException {
 		/*
 		 * Font bold = new Font(Font.FontFamily.HELVETICA, 8f, Font.BOLD); Font
@@ -18019,7 +18092,7 @@ Paragraph reportTitle5 = new Paragraph("LANDS COMMISSION", new Font(FontFamily.T
 //System.out.println(request_json.toString());
 
 //System.out.println("case_records");
-//System.out.println(case_records);
+System.out.println(case_records);
 		JSONObject case_obj;
 		case_obj = new JSONObject(case_records);
 
@@ -18119,6 +18192,32 @@ Paragraph reportTitle5 = new Paragraph("LANDS COMMISSION", new Font(FontFamily.T
 
 			Document document = new Document(PageSize.A4, 60, 60, 25, 25);
 			PdfWriter writer = PdfWriter.getInstance(document, out);
+			final byte[] watermarkBytes;
+			try (InputStream logoStream = new ClassPathResource("static/assets/images/NewLogo.jpg").getInputStream()) {
+				watermarkBytes = logoStream.readAllBytes();
+			}
+			writer.setPageEvent(new PdfPageEventHelper() {
+				@Override
+				public void onEndPage(PdfWriter writer, Document document) {
+					try {
+						Image watermark = Image.getInstance(watermarkBytes);
+						watermark.scaleToFit(300f, 300f);
+						float x = (document.getPageSize().getWidth() - watermark.getScaledWidth()) / 2;
+						float y = (document.getPageSize().getHeight() - watermark.getScaledHeight()) / 2;
+						watermark.setAbsolutePosition(x, y);
+
+						PdfContentByte under = writer.getDirectContentUnder();
+						PdfGState graphicsState = new PdfGState();
+						graphicsState.setFillOpacity(0.08f);
+						under.saveState();
+						under.setGState(graphicsState);
+						under.addImage(watermark);
+						under.restoreState();
+					} catch (DocumentException | IOException e) {
+						throw new RuntimeException("Unable to add watermark to offer letter", e);
+					}
+				}
+			});
 			document.open();// PDF document opened........
 			PdfContentByte cb = writer.getDirectContent();
 
@@ -18184,28 +18283,30 @@ Paragraph reportTitle5 = new Paragraph("LANDS COMMISSION", new Font(FontFamily.T
 			 * cbaddress.showText("LANDS COMMISSION");
 			 */
 
-			cbaddress.setTextMatrix(400, 780);
+			cbaddress.setTextMatrix(430, 790);
 			cbaddress.showText(web_comp_address);
-			cbaddress.setTextMatrix(400, 770);
+			cbaddress.setTextMatrix(430, 779);
 			cbaddress.showText(web_city);
-			cbaddress.setTextMatrix(400, 760);
+			cbaddress.setTextMatrix(430, 768);
 			cbaddress.showText(("Tel: " + web_telephone));
-			cbaddress.setTextMatrix(400, 750);
+			cbaddress.setTextMatrix(430, 757);
 			cbaddress.showText(("Fax: " + web_fax_number));
-			cbaddress.setTextMatrix(400, 740);
+			cbaddress.setTextMatrix(430, 746);
 			cbaddress.showText(("Email: " + web_email));
-			cbaddress.setTextMatrix(400, 730);
+			cbaddress.setTextMatrix(430, 735);
 			cbaddress.showText("Web: www.lc.gov.gh");
 
-			cbaddress.setTextMatrix(400, 700);
+			cbaddress.setTextMatrix(430, 700);
 			Date now = new Date();
 			// cbaddress.showText("Date: " + now.toGMTString());
 
 			cbaddress.endText();
 
 			PdfContentByte canvas = writer.getDirectContent();
-			canvas.moveTo(20, 690);
-			canvas.lineTo(700, 690);
+			// canvas.moveTo(20, 690);
+			// canvas.lineTo(700, 690); 
+			canvas.moveTo(0, 690);
+			canvas.lineTo(PageSize.A4.getWidth(), 690);
 			canvas.closePathStroke();
 
 			// document.add(new Phrase(Chunk.NEWLINE));
@@ -18227,357 +18328,65 @@ Paragraph reportTitle5 = new Paragraph("LANDS COMMISSION", new Font(FontFamily.T
 
 			document.add(new Phrase(Chunk.NEWLINE));
 			Paragraph p_7 = new Paragraph("Date: " + now.toGMTString(),
-					new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
+					new Font(FontFamily.TIMES_ROMAN, 12));
 			p_7.setAlignment(Element.ALIGN_RIGHT);
 			document.add(p_7);
 
 			document.add(new Phrase(Chunk.NEWLINE));
-			// Paragraph p_8 = new Paragraph("CASE NUMBER: " + new_case_number,
-			// 		new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
-			// p_8.setAlignment(Element.ALIGN_LEFT);
-			// document.add(p_8);
-
-			// document.add(new Phrase(Chunk.NEWLINE));
-			// document.add(new Phrase(Chunk.NEWLINE));
-
-			
-			Paragraph reportTitle_note = new Paragraph(
-					"To: " + ar_name.toUpperCase() + ", " + client_address.toUpperCase(),
-					new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
-			reportTitle_note.setAlignment(Element.ALIGN_LEFT);
-			document.add(reportTitle_note);
-
-			Paragraph y_1 = new Paragraph(client_address.toUpperCase(), new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
-			y_1.setAlignment(Element.ALIGN_LEFT);
-			document.add(y_1);
-
 			
 
-			document.add(new Phrase(Chunk.NEWLINE));
+			if (offer_letter_content != null && !offer_letter_content.trim().isEmpty()) {
 
-			Paragraph y_2 = new Paragraph(client_address, new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
-			y_2.setAlignment(Element.ALIGN_LEFT);
-			document.add(y_2);
+				XMLWorkerFontProvider fontProvider = new XMLWorkerFontProvider(XMLWorkerFontProvider.DONTLOOKFORFONTS);
 
-			document.add(new Phrase(Chunk.NEWLINE));
+				// Load font from classpath
+				InputStream fontStream = getClass().getClassLoader().getResourceAsStream("fonts/times.ttf");
 
-			Paragraph y_3 = new Paragraph("Dear Sir/Madam,", new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
-			y_3.setAlignment(Element.ALIGN_LEFT);
-			document.add(y_3);
-			
-			Paragraph y_41 = new Paragraph(
-					"WITHOUT PREJUDICE",
-					new Font(FontFamily.TIMES_ROMAN, 14, Font.UNDERLINE));
-			y_41.setAlignment(Element.ALIGN_LEFT);
-			document.add(y_41);
+				if (fontStream == null) {
+					throw new RuntimeException("Font file not found: fonts/times.ttf");
+				}
 
-			document.add(new Phrase(Chunk.NEWLINE));
+				// Copy font to temp file (needed for iText)
+				File tempFont = File.createTempFile("times", ".ttf");
+				tempFont.deleteOnExit();
 
-			Paragraph y_4 = new Paragraph(
-					"RE: APPLICATION FOR REGULARISATION - LAND SITUATE AT FRAFRAHA - SITE FOR ANIMAL RESEARCH INSTITUTE, 1976 (E.I. 38)",
-					new Font(FontFamily.TIMES_ROMAN, 14, Font.UNDERLINE));
-			y_4.setAlignment(Element.ALIGN_CENTER);
-			document.add(y_4);
+				try (FileOutputStream fos = new FileOutputStream(tempFont)) {
+					byte[] buffer = new byte[1024];
+					int len;
+					while ((len = fontStream.read(buffer)) != -1) {
+						fos.write(buffer, 0, len);
+					}
+				}
 
-			 document.add(new Phrase(Chunk.NEWLINE));
+				fontProvider.register(tempFont.getAbsolutePath(), "Times New Roman");
 
-			Font small_bold = new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD);
-			Font small = new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL);
+				CssAppliers cssAppliers = new CssAppliersImpl(fontProvider);
+				HtmlPipelineContext htmlContext = new HtmlPipelineContext(cssAppliers);
+				htmlContext.setTagFactory(Tags.getHtmlTagProcessorFactory());
 
-			Paragraph y_4_21 = new Paragraph(
-				"Application No. "+ job_number+ " applying for a lease is hereby referred.",
-				new Font(FontFamily.TIMES_ROMAN, 14, Font.NORMAL));
-				y_4_21.setAlignment(Element.ALIGN_LEFT);
-		document.add(y_4_21);
+				Pipeline<?> pipeline =
+						new CssResolverPipeline(
+								XMLWorkerHelper.getInstance().getDefaultCssResolver(true),
+								new HtmlPipeline(htmlContext, new PdfWriterPipeline(document, writer))
+						);
 
-		document.add(new Phrase(Chunk.NEWLINE));
+				XMLWorker worker = new XMLWorker(pipeline, true);
+				XMLParser parser = new XMLParser(worker);
 
+					// Preserve tab stops from the editor: HTML's normal whitespace rules collapse tabs.
+					String contentWithPreservedTabs = offer_letter_content.replace("\t", "&#160;&#160;&#160;&#160;");
+					String normalizedRemark = normalizeHtmlForXmlWorker(contentWithPreservedTabs);
+					String fullHtml =
+							"<html><head><style>"
+							+ "body{font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;text-align:left;}"
+							+ "p{margin-top:0;margin-bottom:0;}"
+							+ ".ql-align-left{text-align:left;}.ql-align-center{text-align:center;}"
+							+ ".ql-align-right{text-align:right;}.ql-align-justify{text-align:justify;}"
+							+ "</style></head><body>" + normalizedRemark + "</body></html>";
 
-		Paragraph y_4_2_1 = new Paragraph(
-				"I am pleased to inform you that your application for a lease within the Animal Research Local Development Plan, New Legon, has been approved by the Lands Commission at its Meeting held on __________ September, 2021.",
-				new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-				y_4_2_1.setAlignment(Element.ALIGN_JUSTIFIED);
-		document.add(y_4_2_1);
-
-		document.add(new Phrase(Chunk.NEWLINE));
-
-		Paragraph y_4_2_2 = new Paragraph(
-				"The Commission has directed that Plot No. __________ situated with the above referred planning scheme, Accra, covering an approximate area of _____ acre, and shown edged pink on the attached site plan, be allocated to you under the following terms and conditions:",
-				new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-				y_4_2_2.setAlignment(Element.ALIGN_JUSTIFIED);
-		document.add(y_4_2_2);
-
-		document.add(new Phrase(Chunk.NEWLINE));
-
-		Paragraph y_4_2_3 = new Paragraph(
-			"1. Lease Term: The lease term shall be for a period of _____ years, commencing from the date of execution of the lease agreement. \n" + //
-			"2. Rent: The annual ground rent payable for the leased property shall be _____, payable quarterly in advance. \n" + //
-			"3. Use of Land: The leased property shall be used solely for ____________the purposes; \n" + //
-			"4. Compliance: The lessee shall comply with all applicable laws and regulations in relation to the use of the leased property. \n" + //
-			"5. The lease will contain further terms and conditions, which are usually embodied in Government leases.",
-				new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-				y_4_2_3.setAlignment(Element.ALIGN_JUSTIFIED);
-		document.add(y_4_2_3);
-
-		document.add(new Phrase(Chunk.NEWLINE));
-
-		Paragraph y_4_2_4 = new Paragraph(
-			"Payment of the following fees is mandatory upon acceptance of this offer.",
-			new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
-			y_4_2_4.setAlignment(Element.ALIGN_LEFT);
-			document.add(y_4_2_4);
-
-	//document.add(new Phrase(Chunk.NEWLINE));
-
-
-		PdfPTable table = new PdfPTable(3);
-		table.setWidthPercentage(100);
-		// Left aLign
-		table.setTotalWidth((float) 300.0);
-		;
-		table.setHorizontalAlignment(0);
-		table.setSpacingAfter(10);
-		table.setTotalWidth(new float[] { 20, 120, 100 });
-
-		// PdfPCell cell = new PdfPCell(new Phrase("Details of Fees", font10pt));
-		// cell.setColspan(4);
-		// cell.setHorizontalAlignment(Element.ALIGN_CENTER);
-		// // cell.setPadding(10.0f);
-		// cell.setBackgroundColor(new BaseColor(140, 221, 8));
-		// table.addCell(cell);
+				parser.parse(new ByteArrayInputStream(fullHtml.getBytes(StandardCharsets.UTF_8)));
+			}
 		
-
-		table.addCell(new PdfPCell(new Phrase("S/N", font10pt)));
-		//table.addCell("Bill Item Number");
-		table.addCell(new PdfPCell(new Phrase("Description", font10pt)));
-		table.addCell(new PdfPCell(new Phrase("Amount (GHS)", font10pt)));
-		// table.addCell("Division");
-
-		Integer NumberCount = 1;
-
-		String bill_details = (String) case_obj.getString("bills");
-
-		JSONArray jArr = new JSONArray(bill_details);
-		for (int i = 0; i < jArr.length(); i++) { // JSONObject obj = new
-			// JSONObject(bill_details);
-
-			JSONObject obj = jArr.getJSONObject(i);
-			//System.out.println(obj.toString());
-
-			table.addCell(new PdfPCell(new Phrase(NumberCount.toString(), font10pt)));
-		//	table.addCell(new PdfPCell(new Phrase((String) obj.getString("bill_number"), font10pt)));
-			table.addCell(new PdfPCell(new Phrase((String) obj.getString("customer_id"), font10pt)));
-			table.addCell(new PdfPCell(new Phrase((String) obj.getString("bill_amount"), font10pt)));
-			// table.addCell(new PdfPCell(new Phrase((String)
-			// obj.getString("division"), font10pt)));
-
-			NumberCount++;
-		}
-
-		double total_amount = ((Double) case_obj.getDouble("total_bill") );
-
-	
-		// table.addCell(new PdfPCell(new Phrase("2", font10pt)));
-		// table.addCell(new PdfPCell(new Phrase(" ", font10pt)));
-		// table.addCell(new PdfPCell(new Phrase("Service Charge", font10pt)));
-		
-		// String ssc = String.format("%.2f", (Double) case_obj.getDouble("total_bill"));
-		
-		// table.addCell(new PdfPCell(new Phrase(ssc, font10pt)));
-		// table.setSpacingBefore(5.0f);
-
-		table.addCell(new PdfPCell(new Phrase(" ", font10pt)));
-		//table.addCell(new PdfPCell(new Phrase(" ", font10pt)));
-		table.addCell(new PdfPCell(
-				new Phrase("Total Amount", font10pt)));
-		String ssc1 = String.format("%.2f", total_amount);
-		table.addCell(new PdfPCell(new Phrase(ssc1, font10pt)));
-		table.setSpacingBefore(5.0f);
-
-		document.add(table);
-
-		Paragraph p12 = new Paragraph(
-				"Amount In Words: " + AmountInWords.convertToCurrency(String.valueOf(total_amount)),
-				new Font(FontFamily.TIMES_ROMAN, 10));
-		p12.setAlignment(Element.ALIGN_LEFT);
-		document.add(p12);
-
-		document.add(new Phrase(Chunk.NEWLINE));
-
-			Paragraph y_4_3_1 = new Paragraph(
-					"Please ensure that all payments are promptly made to Bank Account Number ………………………. at OmniBSic Bank no later than (Date) in order to finalize the lease agreement in your favor. Ground rent payments thereafter should be made directly to the Lands Commission until the lease term expires.",
-					new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-					y_4_3_1.setAlignment(Element.ALIGN_JUSTIFIED);
-			document.add(y_4_3_1);
-
-			document.add(new Phrase(Chunk.NEWLINE));
-
-			Paragraph y_4_3_2 = new Paragraph(
-					"You are required to indicate your acceptance of this offer within by [                ] 14 days from the date of this letter. ",
-					new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-					y_4_3_2.setAlignment(Element.ALIGN_JUSTIFIED);
-			document.add(y_4_3_2);
-
-			document.add(new Phrase(Chunk.NEWLINE));
-
-			Paragraph y_4_3_3 = new Paragraph(
-					"If this offer is not accepted and the required payments are not made by the due date, it will be deemed as a rejection of the offer. The Commission will then proceed to take appropriate legal actions to reclaim ownership of the plot referenced above in accordance with the laws of Ghana.",
-					new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-					y_4_3_3.setAlignment(Element.ALIGN_JUSTIFIED);
-			document.add(y_4_3_3);
-
-
-			// Paragraph y_4_1 = new Paragraph("Term: " + term,
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.NORMAL));
-			// y_4_1.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_4_1);
-
-
-			// Paragraph y_4_12 = new Paragraph("Commencement: "+ commencement_date,
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.NORMAL));
-			// 		y_4_12.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_4_12);
-
-
-			document.add(new Phrase(Chunk.NEWLINE));
-			
-			
-			
-
-
-
-			Paragraph p_2 = new Paragraph();
-			p_2.setSpacingAfter(72f);
-
-			Chunk st = new Chunk("Please communicate your written acceptance to the Lands Commission by registered post or courier service not later than three (3) months from the date herein. ",
-					small);
-			st.setTextRise(7);
-			p_2.add(st);
-
-			Chunk st1 = new Chunk(locality, small_bold);
-			st1.setTextRise(7);
-			p_2.add(st1);
-
-			Chunk st2 = new Chunk("All payments, payable in three separate instalments, must be made to the Bank of Ghana into the “PDB ACCOUNT” (ACCOUNT NUMBER ……………………….) within three (3) months from the date of this letter, before a lease will be engrossed in your favour Subsequent payment of the ground rent will be made to the Lands Commission till the expiration of the lease term.",
-					small);
-			st2.setTextRise(7);
-			p_2.add(st2);
-
-			Chunk st3 = new Chunk(
-					"All recipients of the offer letters should note that securing an offer letter does not guarantee an acquisition of lease document. The lease will contain terms and conditions, which are usually embodied in Government leases.",
-					small);
-			st3.setTextRise(7);
-			p_2.add(st3);
-
-			Chunk st6 = new Chunk("If We do not hear from you by the specified date nor receive your remittance for the fees and charges, it shall be assumed that you are not interested in regularising your occupation on the said site and this offer shall lapse and the Commission reserves the right to invoke the powers under Section 236 of the Land Act, 2020 (Act 103) to initiate legal action to repossess the property without any further reference to you.", small);
-			st6.setTextRise(7);
-			p_2.add(st6);
-
-			// Chunk st6_ = new Chunk(" ii.	Lease Preparation:       One Thousand Cedis (GHS 1,00.00)", small);
-			// st6_.setTextRise(7);
-			// p_2.add(st6_);
-
-			// Paragraph p_2 = new Paragraph(cert_text, new
-			// Font(FontFamily.TIMES_ROMAN, 12));
-			p_2.setAlignment(Element.ALIGN_JUSTIFIED);
-			// p_2.line
-			p_2.setLeading(32);
-			//document.add(p_2);
-
-			// Paragraph y_5 = new Paragraph(
-			// 		"4.	The Premium may be paid by Banker�s Draft in favour of �LANDS COMMISSION�. The Administrative fees and charges may also be paid by Cash.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_5.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_5);
-
-			// Paragraph y_6 = new Paragraph(
-			// 		"5.	The lease shall embody such terms and conditions as are usually included in lease of State Lands of this nature and such other covenants the Government may choose to include.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_6.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_6);
-
-			// Paragraph y_7 = new Paragraph(
-			// 		"6.	The site is yet to be surveyed and demarcated. The plan attached is indicative only for the purpose initiating the allocation process. The final cadastral plan will be incorporated into the formal lease to be engrossed for you.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_7.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_7);
-
-			// Paragraph y_8 = new Paragraph(
-			// 		"In order that you do not trespass unto other adjoining properties, an authorized Surveyor of the Lands Commission shall be detailed to demarcate and show to you the boundaries of the land allocated to you.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_8.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_8);
-
-			// Paragraph y_9 = new Paragraph(
-			// 		"ALLOCATION OF GOVERNMENT LAND IN THE ADENTAN BUSINESS DISTRICT � ADENTA (RESIDENTIAL)",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_9.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_9);
-
-			// Paragraph y_10 = new Paragraph(
-			// 		"7.	These terms and conditions are subject to the necessary written agreement being entered into between the Government and yourself, and on that understanding, your unqualified acceptance of this offer by REGISTERED POST or COURIER SERVICE or HAND DELIVERY not later than two months from the date hereof and also receive your remittance for all the fees and charges stated above by the same date. ",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_10.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_10);
-
-			// Paragraph y_11 = new Paragraph(
-			// 		"8.	If we do not hear from you by the said date nor receive your remittance for the fees and charges, it shall be assumed that you are not interested in the land and this offer shall laps and recommended for re-allocation to another suitable applicant without any further reference to you.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_11.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_11);
-
-			// document.add(new Phrase(Chunk.NEWLINE));
-			// document.add(new Phrase(Chunk.NEWLINE));
-
-			// Get the current date and time
-			LocalDateTime currentTime = LocalDateTime.now();
-			//System.out.println("Current DateTime: " + currentTime);
-
-			LocalDate date1 = currentTime.toLocalDate();
-			//System.out.println("Date : " + date1);
-
-			Month month = currentTime.getMonth();
-			int day = currentTime.getDayOfMonth();
-			int year = currentTime.getYear();
-
-			// //System.out.println("Month : " + month);
-			// //System.out.println("Day : " + day);
-			// //System.out.println("Seconds : " + seconds);
-
-			document.add(new Phrase(Chunk.NEWLINE));
-			// document.add(new Phrase(Chunk.NEWLINE));
-
-			String cert_text2 = "";
-			cert_text2 += " Yours faithfully, ";
-
-			Paragraph p_3 = new Paragraph(cert_text2, new Font(FontFamily.TIMES_ROMAN, 12));
-			p_3.setAlignment(Element.ALIGN_JUSTIFIED);
-			p_3.setLeading(32);
-			document.add(p_3);
-
-			document.add(new Phrase(Chunk.NEWLINE));
-			// document.add(new Phrase(Chunk.NEWLINE));
-
-			Paragraph p_12 = new Paragraph(".......................................",
-					new Font(FontFamily.TIMES_ROMAN, 12));
-			p_12.setAlignment(Element.ALIGN_LEFT);
-			document.add(p_12);
-
-			// document.add(new Phrase(Chunk.NEWLINE));
-
-			Paragraph p_13 = new Paragraph("TIMOTHY ANYIDOHO", new Font(FontFamily.TIMES_ROMAN, 12,Font.BOLD));
-			p_13.setAlignment(Element.ALIGN_LEFT);
-			document.add(p_13);
-
-			// Paragraph p_13 = new Paragraph(login_user, new Font(FontFamily.TIMES_ROMAN, 12,Font.BOLD));
-			// p_13.setAlignment(Element.ALIGN_LEFT);
-			// document.add(p_13);
-
-			
-
-			Paragraph p_14 = new Paragraph("Ag. REGIONAL LANDS OFFICER", new Font(FontFamily.TIMES_ROMAN, 12,Font.BOLD));
-			p_14.setAlignment(Element.ALIGN_LEFT);
-			document.add(p_14);
 
 			document.close();
 			//file.close();
@@ -18887,352 +18696,7 @@ Paragraph reportTitle5 = new Paragraph("LANDS COMMISSION", new Font(FontFamily.T
 			Paragraph y_3 = new Paragraph("Dear Sir/Madam,", new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
 			y_3.setAlignment(Element.ALIGN_LEFT);
 			document.add(y_3);
-			
-			Paragraph y_41 = new Paragraph(
-					"WITHOUT PREJUDICE",
-					new Font(FontFamily.TIMES_ROMAN, 14, Font.UNDERLINE));
-			y_41.setAlignment(Element.ALIGN_CENTER);
-			document.add(y_41);
 
-			document.add(new Phrase(Chunk.NEWLINE));
-
-			Paragraph y_4 = new Paragraph(
-					"REGULARIZATION OF OCCUPATION OF PARCEL OF LAND SITUATED AT FRAFRAHA - SITE FOR ANIMAL RESEARCH INSTITUTE, 1976 (E.I. 38)",
-					new Font(FontFamily.TIMES_ROMAN, 14, Font.UNDERLINE));
-			y_4.setAlignment(Element.ALIGN_CENTER);
-			document.add(y_4);
-
-			 document.add(new Phrase(Chunk.NEWLINE));
-
-			Font small_bold = new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD);
-			Font small = new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL);
-
-			Paragraph y_4_21 = new Paragraph(
-				"Application No. "+ job_number+ " applying for a regularization is hereby referred.",
-				new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-				y_4_21.setAlignment(Element.ALIGN_LEFT);
-		document.add(y_4_21);
-
-		document.add(new Phrase(Chunk.NEWLINE));
-
-
-		Paragraph y_4_2_1 = new Paragraph(
-				"I am pleased to inform you that your application for regularization of occupation within the Site for Animal Research-Revised Local Plan, Frafraha has been approved by the Lands Commission.",
-				new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-				y_4_2_1.setAlignment(Element.ALIGN_JUSTIFIED);
-		document.add(y_4_2_1);
-
-		document.add(new Phrase(Chunk.NEWLINE));
-
-		Paragraph y_4_2_2 = new Paragraph(
-				"The Commission has further directed that Plot No. "+ plot_number +" situated within the above referred planning scheme covering an approximate area of "+size_of_land+" acre(s) and shown edged pink on the attached site plan be allocated to you under the following terms and conditions:",
-				new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-				y_4_2_2.setAlignment(Element.ALIGN_JUSTIFIED);
-		document.add(y_4_2_2);
-
-		document.add(new Phrase(Chunk.NEWLINE));
-		///String vr_ground_rent = String.format("%,.2f", ground_rent);
-
-		// Paragraph y_4_2_3 = new Paragraph(
-		// 	//"1. Lease Term: The lease term shall be for a period of "+term+" years, commencing from 1st January, 2024. \n" + //
-		// "1. Lease Term: The lease term shall be for a period of "+"50"+" years, commencing from 1st January, 2024. \n" + //
-		// 	"2. Rent: The annual ground rent payable for the leased property shall be GHS "+ ground_rent +", payable in advance. \n" + //
-		// 	"3. Use of Land: The leased property shall be used for "+type_of_use+" purposes only; \n" + //
-		// 	"4. Compliance: The lessee shall comply with all applicable laws and regulations in relation to the use of the leased property. \n" + //
-		// 	"5. The lease will contain further terms and conditions, which are usually embodied in Government leases.",
-		// 		new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-		// 		y_4_2_3.setAlignment(Element.ALIGN_JUSTIFIED);
-		// document.add(y_4_2_3);
-
-		Paragraph y_4_2_3 = new Paragraph();
-		y_4_2_3.setFont(new Font(Font.FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-		y_4_2_3.setAlignment(Element.ALIGN_JUSTIFIED);
-
-		// Adding the first part (bold text before the semicolon)
-		Font boldFont = new Font(Font.FontFamily.TIMES_ROMAN, 12, Font.BOLD);
-		Font normalFont = new Font(Font.FontFamily.TIMES_ROMAN, 12, Font.NORMAL);
-
-		// 1. Lease Term:
-		y_4_2_3.add(new Chunk("1. Lease Term:", boldFont));
-		y_4_2_3.add(new Chunk(" The lease term shall be for a period of 50 years, commencing from 1"));
-
-		// Adding superscript 'st'
-		Chunk superscriptChunk = new Chunk("st");
-		superscriptChunk.setTextRise(5); // Adjust the vertical position for superscript
-		superscriptChunk.setFont(new Font(Font.FontFamily.TIMES_ROMAN, 8, Font.NORMAL));
-		y_4_2_3.add(superscriptChunk);
-
-		// Adding the remaining text for 1st Lease Term
-		y_4_2_3.add(new Chunk(" January, 2024.\n", normalFont));
-
-		// 2. Rent:
-		y_4_2_3.add(new Chunk("2. Rent:", boldFont));
-		y_4_2_3.add(new Chunk(" The annual ground rent payable for the leased property shall be GHS "
-				+ ground_rent + ", payable in advance.\n", normalFont));
-
-		// 3. Use of Land:
-		y_4_2_3.add(new Chunk("3. Use of Land:", boldFont));
-		y_4_2_3.add(new Chunk(" The leased property shall be used for "
-				+ type_of_use + " purposes only.\n", normalFont));
-
-		// 4. Compliance:
-		y_4_2_3.add(new Chunk("4. Compliance:", boldFont));
-		y_4_2_3.add(new Chunk(" The lessee shall comply with all applicable laws and regulations in relation to the use of the leased property.\n", normalFont));
-
-		// 5. Further terms:
-		//y_4_2_3.add(new Chunk("5. Further terms:", boldFont));
-		y_4_2_3.add(new Chunk("5. The lease will contain further terms and conditions, which are usually embodied in Government leases.", normalFont));
-
-		// Adding the paragraph to the document
-		document.add(y_4_2_3);
-
-	//	document.add(new Phrase(Chunk.NEWLINE));
-
-		double total_amount = ((Double) case_obj.getDouble("total_bill") );
-String ssc1 = String.format("%,.2f", total_amount);
-
-		Paragraph y_4_2_4 = new Paragraph(
-			"6. The regularization offer is further subject to the payment of an amount of GHS "+ ssc1 +".",
-			new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-			y_4_2_4.setAlignment(Element.ALIGN_LEFT);
-			document.add(y_4_2_4);
-
-	    // document.add(new Phrase(Chunk.NEWLINE));
-
-		//document.add(new Phrase(Chunk.NEWLINE));
-
-		PdfPTable table = new PdfPTable(3);
-		table.setWidthPercentage(100);
-		// Left aLign
-		table.setTotalWidth((float) 300.0);
-		;
-		table.setHorizontalAlignment(0);
-		table.setSpacingAfter(10);
-		table.setTotalWidth(new float[] { 20, 120, 100 });
-
-		// PdfPCell cell = new PdfPCell(new Phrase("Details of Fees", font10pt));
-		// cell.setColspan(4);
-		// cell.setHorizontalAlignment(Element.ALIGN_CENTER);
-		// // cell.setPadding(10.0f);
-		// cell.setBackgroundColor(new BaseColor(140, 221, 8));
-		// table.addCell(cell);
-		
-
-		table.addCell(new PdfPCell(new Phrase("S/N", font12pt)));
-		//table.addCell("Bill Item Number");
-		table.addCell(new PdfPCell(new Phrase("Description", font12pt)));
-		table.addCell(new PdfPCell(new Phrase("Amount (GHS)", font12pt)));
-		// table.addCell("Division");
-
-		Integer NumberCount = 1;
-
-		//String bill_details = (String) case_obj.getString("bills");
-
-		JSONArray jArr = new JSONArray(json_offer_letter_fees);
-		for (int i = 0; i < jArr.length(); i++) { // JSONObject obj = new
-			// JSONObject(bill_details);
-
-			JSONObject obj = jArr.getJSONObject(i);
-			//System.out.println(obj.toString());
-
-			table.addCell(new PdfPCell(new Phrase(NumberCount.toString(), font12pt)));
-		//	table.addCell(new PdfPCell(new Phrase((String) obj.getString("bill_number"), font10pt)));
-			table.addCell(new PdfPCell(new Phrase((String) obj.getString("bill_description"), font12pt)));
-			
-			double bill_amount_value = Double.parseDouble((String) obj.getString("bill_amount"));
-		    String formatted_arears_amount = String.format("%,.2f", bill_amount_value);
-			PdfPCell cell = new PdfPCell(new Phrase(formatted_arears_amount, font12pt));
-			cell.setHorizontalAlignment(Element.ALIGN_RIGHT); // Align content to the right
-            table.addCell(cell);
-			//table.addCell(new PdfPCell(new Phrase(formatted_arears_amount, font10pt)));
-			// table.addCell(new PdfPCell(new Phrase((String)
-			// obj.getString("division"), font10pt)));
-
-			NumberCount++;
-		}
-
-		//double arears_amount_value = Double.parseDouble(arears_amount);
-
-					// Format the amount to 2 decimal places
-					//String formatted_total_amount = String.format("%.2f", total_amount);
-
-		
-
-	
-		// table.addCell(new PdfPCell(new Phrase("2", font10pt)));
-		// table.addCell(new PdfPCell(new Phrase(" ", font10pt)));
-		// table.addCell(new PdfPCell(new Phrase("Service Charge", font10pt)));
-		
-		// String ssc = String.format("%.2f", (Double) case_obj.getDouble("total_bill"));
-		
-		// table.addCell(new PdfPCell(new Phrase(ssc, font10pt)));
-		// table.setSpacingBefore(5.0f);
-
-		table.addCell(new PdfPCell(new Phrase(" ", font12pt)));
-		//table.addCell(new PdfPCell(new Phrase(" ", font10pt)));
-		table.addCell(new PdfPCell(
-				new Phrase("Total Amount", font12pt)));
-
-		
-		PdfPCell cell_1 = new PdfPCell(new Phrase(ssc1, font12pt_bold));
-		cell_1.setHorizontalAlignment(Element.ALIGN_RIGHT); // Align content to the right
-        table.addCell(cell_1);
-
-		//table.addCell(new PdfPCell(new Phrase(ssc1, font12pt)));
-		table.setSpacingBefore(5.0f);
-
-		document.add(table);
-
-		// Paragraph p12 = new Paragraph(
-		// 		"Amount in words: " + AmountInWords.convertToCurrency(String.valueOf(total_amount)),
-		// 		new Font(FontFamily.TIMES_ROMAN, 12));
-		// p12.setAlignment(Element.ALIGN_LEFT);
-		// document.add(p12);
-
-		document.add(new Phrase(Chunk.NEWLINE));
-
-			// Paragraph y_4_3_1 = new Paragraph(
-			// 		"Please ensure that all payments are promptly made to Bank Account Number ………………………. at OmniBSic Bank no later than (Date) in order to finalize the lease agreement in your favor. Ground rent payments thereafter should be made directly to the Lands Commission until the lease term expires.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-			// 		y_4_3_1.setAlignment(Element.ALIGN_JUSTIFIED);
-			// document.add(y_4_3_1);
-
-			// document.add(new Phrase(Chunk.NEWLINE));
-
-			Paragraph y_4_3_2 = new Paragraph(
-					"Your acceptance of this offer by Registered Post, Courier Service or Hand Delivery is anticipated within 14 days from the date of this letter. Kindly note that securing an offer letter does not guarantee an acquisition of a lease.",
-					new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-					y_4_3_2.setAlignment(Element.ALIGN_JUSTIFIED);
-			document.add(y_4_3_2);
-
-			document.add(new Phrase(Chunk.NEWLINE));
-
-			// Paragraph y_4_3_3 = new Paragraph(
-			// 		"Kindly note that you will be required to contribute towards the payment of compensation as part of the regularization process unless you can substantiate that your grant and occupation of the land is at the instance of a pre-acquisition owner (compensation claimants) with the requisite documents.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-			// 		y_4_3_3.setAlignment(Element.ALIGN_JUSTIFIED);
-			// document.add(y_4_3_3);
-
-			// document.add(new Phrase(Chunk.NEWLINE));
-
-			Paragraph y_4_3_4 = new Paragraph(
-					"Please ensure that all payments are made to OmniBSIC Bank at the Land Admin Service Center, New Legon or any OmniBSIC Bank branch nationwide, not later than "+date_of_payment+" in order to finalize the issuance of a lease in your favour. Subsequent annual ground rent payments shall be made directly to the Lands Commission upon the execution of the lease.",
-					new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-					y_4_3_4.setAlignment(Element.ALIGN_JUSTIFIED);
-			document.add(y_4_3_4);
-
-			document.add(new Phrase(Chunk.NEWLINE));
-
-			Paragraph y_4_3_5 = new Paragraph(
-					"Failure to accept this offer and make payment by the specified dates would be deemed to be a rejection of the offer. The Lands Commission reserves the right to take appropriate legal action to repossess the plot referenced above in accordance with Section 236 of the Land Act, 2020 (Act 1036).",
-					new Font(FontFamily.TIMES_ROMAN, 12, Font.NORMAL));
-					y_4_3_5.setAlignment(Element.ALIGN_JUSTIFIED);
-			document.add(y_4_3_5);
-
-			
-
-
-			// Paragraph y_4_1 = new Paragraph("Term: " + term,
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.NORMAL));
-			// y_4_1.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_4_1);
-
-
-			// Paragraph y_4_12 = new Paragraph("Commencement: "+ commencement_date,
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.NORMAL));
-			// 		y_4_12.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_4_12);
-
-
-			document.add(new Phrase(Chunk.NEWLINE));
-			
-			
-			
-
-
-
-			Paragraph p_2 = new Paragraph();
-			p_2.setSpacingAfter(72f);
-
-			Chunk st = new Chunk("Please communicate your written acceptance to the Lands Commission by registered post or courier service not later than three (3) months from the date herein. ",
-					small);
-			st.setTextRise(7);
-			p_2.add(st);
-
-			Chunk st1 = new Chunk(locality, small_bold);
-			st1.setTextRise(7);
-			p_2.add(st1);
-
-			Chunk st2 = new Chunk("Please ensure that all payments are made to OmniBSIC Bank at the Land Admin Service Center, New Legon or any OmniBSIC Bank branches nationwide, not later than "+ date_of_payment+" in order to finalize the lease agreement in your favour. Subsequent Annual Ground rent payments shall be made directly to the Lands Commission upon the execution of the lease.",
-					small);
-			st2.setTextRise(7);
-			p_2.add(st2);
-
-			Chunk st3 = new Chunk(
-					"All recipients of the offer letters should note that securing an offer letter does not guarantee an acquisition of lease document. The lease will contain terms and conditions, which are usually embodied in Government leases.",
-					small);
-			st3.setTextRise(7);
-			p_2.add(st3);
-
-			Chunk st6 = new Chunk("If We do not hear from you by the specified date nor receive your remittance for the fees and charges, it shall be assumed that you are not interested in regularising your occupation on the said site and this offer shall lapse and the Commission reserves the right to invoke the powers under Section 236 of the Land Act, 2020 (Act 103) to initiate legal action to repossess the property without any further reference to you.", small);
-			st6.setTextRise(7);
-			p_2.add(st6);
-
-			// Chunk st6_ = new Chunk(" ii.	Lease Preparation:       One Thousand Cedis (GHS 1,00.00)", small);
-			// st6_.setTextRise(7);
-			// p_2.add(st6_);
-
-			// Paragraph p_2 = new Paragraph(cert_text, new
-			// Font(FontFamily.TIMES_ROMAN, 12));
-			p_2.setAlignment(Element.ALIGN_JUSTIFIED);
-			// p_2.line
-			p_2.setLeading(32);
-			//document.add(p_2);
-
-			// Paragraph y_5 = new Paragraph(
-			// 		"4.	The Premium may be paid by Banker�s Draft in favour of �LANDS COMMISSION�. The Administrative fees and charges may also be paid by Cash.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_5.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_5);
-
-			// Paragraph y_6 = new Paragraph(
-			// 		"5.	The lease shall embody such terms and conditions as are usually included in lease of State Lands of this nature and such other covenants the Government may choose to include.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_6.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_6);
-
-			// Paragraph y_7 = new Paragraph(
-			// 		"6.	The site is yet to be surveyed and demarcated. The plan attached is indicative only for the purpose initiating the allocation process. The final cadastral plan will be incorporated into the formal lease to be engrossed for you.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_7.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_7);
-
-			// Paragraph y_8 = new Paragraph(
-			// 		"In order that you do not trespass unto other adjoining properties, an authorized Surveyor of the Lands Commission shall be detailed to demarcate and show to you the boundaries of the land allocated to you.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_8.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_8);
-
-			// Paragraph y_9 = new Paragraph(
-			// 		"ALLOCATION OF GOVERNMENT LAND IN THE ADENTAN BUSINESS DISTRICT � ADENTA (RESIDENTIAL)",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_9.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_9);
-
-			// Paragraph y_10 = new Paragraph(
-			// 		"7.	These terms and conditions are subject to the necessary written agreement being entered into between the Government and yourself, and on that understanding, your unqualified acceptance of this offer by REGISTERED POST or COURIER SERVICE or HAND DELIVERY not later than two months from the date hereof and also receive your remittance for all the fees and charges stated above by the same date. ",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_10.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_10);
-
-			// Paragraph y_11 = new Paragraph(
-			// 		"8.	If we do not hear from you by the said date nor receive your remittance for the fees and charges, it shall be assumed that you are not interested in the land and this offer shall laps and recommended for re-allocation to another suitable applicant without any further reference to you.",
-			// 		new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD));
-			// y_11.setAlignment(Element.ALIGN_LEFT);
-			// document.add(y_11);
-
-			// document.add(new Phrase(Chunk.NEWLINE));
-			// document.add(new Phrase(Chunk.NEWLINE));
 
 			// Get the current date and time
 			LocalDateTime currentTime = LocalDateTime.now();
@@ -20956,6 +20420,208 @@ String ssc1 = String.format("%,.2f", total_amount);
 		output_cetfificate_template += " Dated and sealed with Seal of the Greater Accra Regional Lands Commission this "
 				+ specialNamesMonthDay_short[day] + " day of " + convertToTitleCaseIteratingChars(month.toString())
 				+ ", " + year + ".";
+
+		return output_cetfificate_template;
+	}
+
+	public String create_offer_letter_template(String web_service_url, String web_service_api_key,
+			String software_file_location, String case_number,
+			String job_number, String offer_type) throws Exception {
+		String output_cetfificate_template = "";
+		JSONObject request_json = new JSONObject();
+
+		request_json.put("transaction_number", case_number);
+		request_json.put("job_number", job_number);
+		request_json.put("offer_type", offer_type);
+
+		String case_records = cls_case_management
+				.select_lrd_recodes_for_certificate_by_case_number(web_service_url,
+						web_service_api_key,
+						request_json.toString());
+
+		JSONObject case_obj;
+		case_obj = new JSONObject(case_records);
+
+		String parcel_details = case_obj.get("parcel_details").toString();
+		String transaction_details = case_obj.get("transaction_details").toString();
+		String job_detail = case_obj.get("job_detail").toString();
+		String json_lrd_memorials_section = (String) case_obj.getString("lrd_memorials_section");
+		String client_address = (String) case_obj.getString("client_address");
+
+		JSONObject parcel_details_obj;
+		parcel_details_obj = new JSONObject(parcel_details);
+		String glpin = (String) parcel_details_obj.get("glpin").toString();
+		String licensed_surveyor_number = (String) parcel_details_obj.get("licensed_no").toString();
+		String regional_number = (String) parcel_details_obj.get("regional_number").toString();
+		String locality = (String) parcel_details_obj.get("locality").toString();
+		String district = (String) parcel_details_obj.get("district").toString();
+		String region = (String) parcel_details_obj.get("region").toString();
+		String size_of_land = (String) parcel_details_obj.get("land_size").toString();
+		String extent = (String) parcel_details_obj.get("extent").toString();
+		String registry_mapref = (String) parcel_details_obj.get("registry_mapref").toString();
+		String plan_no = (String) parcel_details_obj.get("plan_no").toString();
+		String cc_no = (String) parcel_details_obj.get("cc_no").toString();
+		String ltr_plan_no = (String) parcel_details_obj.get("ltr_plan_no").toString();
+		String locality_class = (String) parcel_details_obj.get("locality_class").toString();
+		String registration_district_number = (String) parcel_details_obj.get("registration_district_number")
+				.toString();
+		String registration_section_number = (String) parcel_details_obj.get("registration_section_number").toString();
+		String registration_block_number = (String) parcel_details_obj.get("registration_block_number").toString();
+
+		JSONObject transaction_details_obj;
+		transaction_details_obj = new JSONObject(transaction_details);
+		String ar_name = (String) transaction_details_obj.get("ar_name").toString();
+		String new_case_number = (String) transaction_details_obj.get("case_number").toString();
+		String date_of_document = (String) transaction_details_obj.get("date_of_document").toString();
+		String nature_of_instrument = (String) transaction_details_obj.get("nature_of_instrument").toString();
+		String certificate_number = (String) transaction_details_obj.get("certificate_number").toString();
+
+		String type_of_interest = (String) transaction_details_obj.get("type_of_interest").toString();
+		String type_of_use = (String) transaction_details_obj.get("type_of_use").toString();
+		String volume_number = (String) transaction_details_obj.get("volume_number").toString();
+		String folio_number = (String) transaction_details_obj.get("folio_number").toString();
+		String term = (String) transaction_details_obj.get("term").toString();
+		String commencement_date = (String) transaction_details_obj.get("commencement_date").toString();
+
+		String renewal_term = (String) transaction_details_obj.get("renewal_term").toString();
+		String consideration_fee = (String) transaction_details_obj.get("consideration_fee").toString();
+		String stamp_duty_payable = (String) transaction_details_obj.get("stamp_duty_payable").toString();
+		String assessed_value = (String) transaction_details_obj.get("assessed_value").toString();
+		String parcel_description = (String) transaction_details_obj.get("parcel_description").toString();
+		String plot_number = (String) transaction_details_obj.get("plot_number").toString();
+		// String parcel_description = (String)
+		// transaction_details_obj.get("plot_number").toString();
+		String publicity_date = (String) transaction_details_obj.get("publicity_date").toString();
+
+		String family_of_grantor = (String) transaction_details_obj.get("family_of_grantor").toString();
+
+		String rent_review_period = (String) transaction_details_obj.get("rent_review_period").toString();
+		String annual_rent = (String) transaction_details_obj.get("annual_rent").toString();
+
+		String rent_period_covered = (String) transaction_details_obj.get("rent_period_covered").toString();
+		String rent_review_date = (String) transaction_details_obj.get("rent_review_date").toString();
+		String date_of_first_payment = (String) transaction_details_obj.get("date_of_first_payment").toString();
+		String outstanding_rent = (String) transaction_details_obj.get("outstanding_rent").toString();
+		String remark_or_comment = (String) transaction_details_obj.get("remark_or_comment").toString();
+		String date_of_registration = (String) transaction_details_obj.get("date_of_registration").toString();
+		String case_status = (String) transaction_details_obj.get("case_status").toString();
+		String grantors_name = (String) transaction_details_obj.getString("grantors_name");
+
+		String stool_family_name = (String) transaction_details_obj.get("stool_family_name").toString();
+		// String is_part_of_gelis_area",
+		// transaction_details_obj.get("is_part_of_gelis_area").toString();
+		String stamp_duty_description = (String) transaction_details_obj.get("stamp_duty_description").toString();
+		String certificate_type = (String) transaction_details_obj.get("certificate_type").toString();
+		String case_file_number = (String) transaction_details_obj.get("case_file_number").toString();
+		// String phone_number",
+		// job_detail_obj.get("phone_number").toString();
+		String case_process_stage = (String) transaction_details_obj.get("case_process_stage").toString();
+
+		JSONObject job_detail_obj;
+		job_detail_obj = new JSONObject(job_detail);
+		// String job_number = (String) job_number);
+		String application_stage = (String) job_detail_obj.get("application_stage").toString();
+
+		//System.out.println(job_detail_obj.get("application_stage").toString());
+		String business_process_id = (String) job_detail_obj.get("business_process_id").toString();
+		String business_process_name = (String) job_detail_obj.get("business_process_name").toString();
+		String business_process_sub_id = (String) job_detail_obj.get("business_process_sub_id").toString();
+		String business_process_sub_name = (String) job_detail_obj.get("business_process_sub_name").toString();
+
+		String embossed = (String) job_detail_obj.get("embossed").toString();
+
+		LocalDateTime currentTime = LocalDateTime.now();
+		//System.out.println("Current DateTime: " + currentTime);
+
+		LocalDate date1 = currentTime.toLocalDate();
+		//System.out.println("Date : " + date1);
+
+		Month month = currentTime.getMonth();
+		int day = currentTime.getDayOfMonth();
+		int year = currentTime.getYear();
+
+		String templateName = offerTemplateField(ar_name);
+		String templateAddress = offerTemplateField(client_address);
+		String templateLocality = offerTemplateField(locality);
+		String templatePlot = offerTemplateField(plot_number);
+		String templateArea = offerTemplateField(size_of_land);
+		String templateTerm = offerTemplateTerm(term);
+		String templateCommencement = offerTemplateDate(commencement_date);
+		String templateUse = offerTemplateField(type_of_use);
+		String templateInterest = offerTemplateField(type_of_interest);
+		String templateAnnualRent = offerTemplateField(annual_rent);
+		String templateRentReview = offerTemplateField(rent_review_period);
+		String templatePremium = offerTemplateField(consideration_fee);
+		String blank = "__________";
+		String parcelLabel = templatePlot.isBlank() || "null".equalsIgnoreCase(templatePlot)
+				? "unnumbered plot" : "Plot No. " + templatePlot;
+		String areaText = templateArea.isBlank() || "null".equalsIgnoreCase(templateArea)
+				? blank : templateArea + " acre(s)";
+		String details = "<p><strong>Term:</strong> " + (templateTerm.isBlank() ? blank : templateTerm)
+				+ "</p><p><strong>Commencement:</strong> " + (templateCommencement.isBlank() ? blank : templateCommencement)
+				+ "</p><p><strong>Premium:</strong> " + (templatePremium.isBlank() ? blank : templatePremium)
+				+ "</p><p><strong>Ground Rent:</strong> " + (templateAnnualRent.isBlank() ? blank : templateAnnualRent)
+				+ (templateRentReview.isBlank() ? "" : " per annum, reviewed every " + templateRentReview)
+				+ "</p><p><strong>User:</strong> " + (templateUse.isBlank() ? blank : templateUse) + "</p>";
+		String otherFees = "<p><strong>OTHER FEES &amp; CHARGES</strong></p>"
+				+ "<p><strong>Lease Preparation:</strong> " + blank + "</p>"
+				+ "<p><strong>Plotting Fee:</strong> " + blank + "</p>";
+		String paymentAndAcceptance = "<p>All payments must be made by <u><b>SEPARATE BANKER’S DRAFT</b></u> payable to the Lands Commission within three months from the date of this letter, before a lease will be engrossed in your favour. The lease will contain terms and conditions usually embodied in Government leases.</p>"
+				+ "<p>Please communicate your written acceptance by registered post or courier service not later than three months from the date herein. If we do not hear from you and no payment is made by that date, we shall assume you are no longer interested in the land.</p>";
+		String heading = "<p><u><strong>WITHOUT PREJUDICE</strong></u></p><p>Dear Sir,</p>";
+		String signOff = "<p>Yours faithfully,</p><p><br><strong>[NAME]</strong></p><p><br><strong>REGIONAL LANDS OFFICER</strong></p><br>"
+				+ "<p>cc: EXECUTIVE SECRETARY, LANDS COMMISSION<br>cc: THE CHAIRMAN, NATIONAL LANDS COMMISSION<br>cc: THE CHAIRPERSON, REGIONAL LANDS COMMISSION</p>";
+		String addressBlock = "<p>" + templateName + "<br>" + templateAddress + "</p>" + heading;
+		String subjectLand = parcelLabel + " SITUATE AT " + templateLocality;
+
+		if ("Surrender & Renewal of Lease".equals(offer_type)) {
+			output_cetfificate_template = addressBlock
+					+ "<p><u><strong>SURRENDER AND RENEWAL OF LEASE FOR SITE SITUATE AT " + templateLocality + ".</strong></u></p>"
+					+ "<p>The [Region] Regional Lands Commission at its [MEETING] Regular Meeting held on [MEETING DATE] considered and approved your application for surrender &amp; renewal of lease in respect of the subject plot measuring "
+					+ (templateArea.isBlank() ? blank : templateArea + " acre(s)") + " on the following terms and conditions:</p>"
+					+ "<p><strong>Term:</strong> " + (templateTerm.isBlank() ? blank : templateTerm) + "</p>"
+					+ "<p><strong>Commencement:</strong> " + (templateCommencement.isBlank() ? blank : templateCommencement) + "</p>"
+					+ "<p><strong>Premium:</strong> " + (templatePremium.isBlank() ? blank : templatePremium)
+					+ " as the premium to be paid upfront. Upon assignment or sublease of the whole site or a portion of it within the first ten (10) years, a deferred premium of 10% of the land value as at the time of the assignment or sublease would be charged.</p>"
+					+ "<p><strong>Ground Rent:</strong> " + (templateAnnualRent.isBlank() ? blank : templateAnnualRent)
+					+ " per annum, to be reviewed every fifth (5th) year of the term or upon assignment or sublease of the whole site or a portion of it.</p>"
+					+ "<p><strong>Use:</strong> " + (templateUse.isBlank() ? blank : templateUse) + "</p>"
+					+ "<p><strong>OTHER FEES &amp; CHARGES</strong></p><p><strong>Lease Preparation:</strong> " + blank
+					+ "</p><p><strong>Plotting Fee:</strong> " + blank + "</p>"
+					+ paymentAndAcceptance + "<p>When making payment, provide your Tax Identification Number (optional), National Identification Card, email, postal address and telephone number of the applicant.</p>"
+					+ signOff;
+		} else if ("Renewal of Lease".equals(offer_type)) {
+			output_cetfificate_template = addressBlock
+					+ "<p><u><strong>RENEWAL OF LEASE: " + subjectLand + "</strong></u></p>"
+					+ "<p>The [Region] Regional Lands Commission at its [MEETING] Regular Meeting held on [MEETING DATE] considered and approved your application for renewal of lease in respect of the subject plot.</p>"
+					+ "<p>This offer is granted in accordance with an earlier lease dated [DATE OF EARLIER LEASE] for a term of [EARLIER LEASE TERM] commencing [EARLIER COMMENCEMENT DATE] and expiring [EARLIER EXPIRY DATE], with emphasis on clause [CLAUSE]. The Lands Commission directs that the subject plot, which may vary subject to submission of an LI 1444 compliant site plan and is shown edged pink on the attached plan, be offered on the following terms and conditions:</p>"
+					+ "<p><strong>Interest Type:</strong> " + (templateInterest.isBlank() ? blank : templateInterest) + "</p>"
+					+ "<p><strong>Lease Preparation:</strong> " + blank + "</p><p><strong>Plotting Fee:</strong> " + blank + "</p>"
+					+ paymentAndAcceptance + signOff;
+		} else if ("Allocation".equals(offer_type)) {
+			output_cetfificate_template = addressBlock
+					+ "<p><u><strong>RE: ALLOCATION OF LAND SITUATE AT " + templateLocality + "</strong></u></p>"
+					+ "<p>Reference is made to our earlier offer letter dated [DATE OF EARLIER OFFER] and your letter dated [DATE OF APPLICANT LETTER]. The Greater Accra Regional Lands Commission at its [MEETING] Regular Meeting held on [MEETING DATE] considered a variation in the fees and terms in the above referenced offer to reflect current conditions. The Commission directs payment of revised fees and charges as listed below:</p>"
+					+ details + "<p><strong>Regularization Fee:</strong> " + blank + "</p><p><strong>Accumulated Ground Rent:</strong> " + blank + " for [PERIOD]</p>"
+					+ otherFees + "<p>Please note that all other terms and conditions in the earlier offer remain the same.</p>"
+					+ "<p>Counting on your cooperation.</p>" + signOff;
+		} else if ("Variation of Lease".equals(offer_type)) {
+			output_cetfificate_template = addressBlock
+					+ "<p><u><strong>VARIATION OF LEASE: " + subjectLand + "</strong></u></p>"
+					+ "<p>The above subject refers. The Greater Accra Regional Lands Commission at its [MEETING] Regular Meeting held on [MEETING DATE] considered and approved your application for variation of your occupation of government land at " + templateLocality
+					+ ". The Commission directed that the plot be varied to reflect the exact acreage on the ground, as shown edged pink on the attached site plan, on the following terms and conditions:</p>"
+					+ details + otherFees + paymentAndAcceptance
+					+ "<p>This offer is based on the presentations made to the Office and may be revoked if any misrepresentation is found. When making payment, provide your TIN (optional), National Identification Card, email, postal address and telephone number.</p>"
+					+ signOff;
+		} else if ("Formal Lease".equals(offer_type)) {
+			output_cetfificate_template = addressBlock
+					+ "<p><u><strong>FORMAL LEASE: " + parcelLabel + " situate at " + templateLocality + "</strong></u></p>"
+					+ "<p>The [Region] Regional Lands Commission at its [MEETING] Regular Meeting held on [MEETING DATE] considered and approved your application for a formal lease over " + subjectLand
+					+ ", which may vary subject to submission of an LI 1444 compliant site plan. Subsequently, Ministerial approval was granted per letter No. [MINISTERIAL APPROVAL REFERENCE] dated [APPROVAL DATE]. The subject plot, shown edged pink on the attached site plan, is offered on the following terms and conditions:</p>"
+					+ details + otherFees + paymentAndAcceptance
+					+ "<p>When making payment, provide your TIN (optional), National Identification Card, email, postal address and telephone number.</p>"
+					+ signOff;
+		}
 
 		return output_cetfificate_template;
 	}
@@ -25149,5 +24815,424 @@ for (Element element : elements) {
 		}
 	return out.toByteArray();
 
+	}
+
+	public byte[] create_planning_comments_template(String web_service_url, String web_service_api_key,String doc_web_service_url, String doc_web_service_api_key,
+			String software_file_location, String case_number, String transactions_number,
+			String job_number, String ra_first_line_address, String ra_second_line_address, String ra_third_line_address, String ra_fourth_line_address,
+			String output_file, String sign_path, String case_docs_location, String public_docs_location, String fullname, String designation)
+			throws IOException, SQLException, JSONException, ParseException {
+		/*
+		 * Font bold = new Font(Font.FontFamily.HELVETICA, 8f, Font.BOLD); Font
+		 * normal = new Font(Font.FontFamily.HELVETICA, 8f, Font.NORMAL);
+		 */
+
+		/// cls_case_management.select_lrd_recodes_for_certificate_by_case_number(case_number);
+
+		JSONObject request_json = new JSONObject();
+
+		request_json.put("transaction_number", transactions_number);
+		request_json.put("job_number", job_number);
+		//System.out.println(request_json.toString());
+		String case_records = cls_case_management
+				.select_lrd_recodes_for_certificate_by_case_number(web_service_url,
+						web_service_api_key,
+						request_json.toString());
+
+		// //System.out.println("Result");
+		// //System.out.println(case_records);
+
+		JSONObject case_obj;
+		case_obj = new JSONObject(case_records);
+
+		String parcel_details = case_obj.get("parcel_details").toString();
+		String transaction_details = case_obj.get("transaction_details").toString();
+		String job_detail = case_obj.get("job_detail").toString();
+		String json_lrd_memorials_section = (String) case_obj.getString("lrd_memorials_section");
+		String client_address = (String) case_obj.getString("client_address");
+		String transaction_approval_details = case_obj.get("transaction_approval_details").toString();
+
+		JSONObject parcel_details_obj;
+		parcel_details_obj = new JSONObject(parcel_details);
+		String glpin = (String) parcel_details_obj.get("glpin").toString();
+		String licensed_surveyor_number = (String) parcel_details_obj.get("licensed_no").toString();
+		String regional_number = (String) parcel_details_obj.get("regional_number").toString();
+		String locality = (String) parcel_details_obj.get("locality").toString();
+		String district = (String) parcel_details_obj.get("district").toString();
+		String region = (String) parcel_details_obj.get("region").toString();
+		String size_of_land = (String) parcel_details_obj.get("land_size").toString();
+		String extent = (String) parcel_details_obj.get("extent").toString();
+		String registry_mapref = (String) parcel_details_obj.get("registry_mapref").toString();
+		String plan_no = (String) parcel_details_obj.get("plan_no").toString();
+		String cc_no = (String) parcel_details_obj.get("cc_no").toString();
+		String ltr_plan_no = (String) parcel_details_obj.get("ltr_plan_no").toString();
+		String locality_class = (String) parcel_details_obj.get("locality_class").toString();
+		String registration_district_number = (String) parcel_details_obj.get("registration_district_number")
+				.toString();
+		String registration_section_number = (String) parcel_details_obj.get("registration_section_number").toString();
+		String registration_block_number = (String) parcel_details_obj.get("registration_block_number").toString();
+		String vr_case_number = (String) parcel_details_obj.get("case_number").toString();
+
+		JSONObject transaction_details_obj;
+		transaction_details_obj = new JSONObject(transaction_details);
+		String ar_name = (String) transaction_details_obj.get("ar_name").toString();
+		String new_case_number = (String) transaction_details_obj.get("case_number").toString();
+		String date_of_document = (String) transaction_details_obj.get("date_of_document").toString();
+		String nature_of_instrument = (String) transaction_details_obj.get("nature_of_instrument").toString();
+		String certificate_number = (String) transaction_details_obj.get("certificate_number").toString();
+
+		String type_of_interest = (String) transaction_details_obj.get("type_of_interest").toString();
+		String type_of_use = (String) transaction_details_obj.get("type_of_use").toString();
+		String volume_number = (String) transaction_details_obj.get("volume_number").toString();
+		String folio_number = (String) transaction_details_obj.get("folio_number").toString();
+		String term = (String) transaction_details_obj.get("term").toString();
+		String commencement_date = (String) transaction_details_obj.get("commencement_date").toString();
+
+		String renewal_term = (String) transaction_details_obj.get("renewal_term").toString();
+		String consideration_fee = (String) transaction_details_obj.get("consideration_fee").toString();
+		String stamp_duty_payable = (String) transaction_details_obj.get("stamp_duty_payable").toString();
+		String assessed_value = (String) transaction_details_obj.get("assessed_value").toString();
+		String parcel_description = (String) transaction_details_obj.get("parcel_description").toString();
+		String plot_number = (String) transaction_details_obj.get("plot_number").toString();
+		// String parcel_description = (String)
+		// transaction_details_obj.get("plot_number").toString();
+		String publicity_date = (String) transaction_details_obj.get("publicity_date").toString();
+
+		String family_of_grantor = (String) transaction_details_obj.get("family_of_grantor").toString();
+
+		String rent_review_period = (String) transaction_details_obj.get("rent_review_period").toString();
+		String annual_rent = (String) transaction_details_obj.get("annual_rent").toString();
+
+		String rent_period_covered = (String) transaction_details_obj.get("rent_period_covered").toString();
+		String rent_review_date = (String) transaction_details_obj.get("rent_review_date").toString();
+		String date_of_first_payment = (String) transaction_details_obj.get("date_of_first_payment").toString();
+		String outstanding_rent = (String) transaction_details_obj.get("outstanding_rent").toString();
+		String remark_or_comment = (String) transaction_details_obj.get("remark_or_comment").toString();
+		String date_of_registration = (String) transaction_details_obj.get("date_of_registration").toString();
+		String case_status = (String) transaction_details_obj.get("case_status").toString();
+		String grantors_name = (String) transaction_details_obj.getString("grantors_name");
+
+		String stool_family_name = (String) transaction_details_obj.get("stool_family_name").toString();
+		// String is_part_of_gelis_area",
+		// transaction_details_obj.get("is_part_of_gelis_area").toString();
+		String stamp_duty_description = (String) transaction_details_obj.get("stamp_duty_description").toString();
+		String certificate_type = (String) transaction_details_obj.get("certificate_type").toString();
+		String case_file_number = (String) transaction_details_obj.get("case_file_number").toString();
+		// String phone_number",
+		// job_detail_obj.get("phone_number").toString();
+		String case_process_stage = (String) transaction_details_obj.get("case_process_stage").toString();
+
+		JSONObject job_detail_obj;
+		job_detail_obj = new JSONObject(job_detail);
+		// String job_number = (String) job_number);
+		String application_stage = (String) job_detail_obj.get("application_stage").toString();
+
+		////System.out.println(job_detail_obj.get("application_stage").toString());
+		String business_process_id = (String) job_detail_obj.get("business_process_id").toString();
+		String business_process_name = (String) job_detail_obj.get("business_process_name").toString();
+		String business_process_sub_id = (String) job_detail_obj.get("business_process_sub_id").toString();
+		String business_process_sub_name = (String) job_detail_obj.get("business_process_sub_name").toString();
+
+		String created_date = (String) job_detail_obj.get("created_date").toString();
+
+		String embossed = (String) job_detail_obj.get("embossed").toString();
+		String remark_or_comment1 = (String) job_detail_obj.get("remark_or_comment").toString();
+		// String remark_or_comment =
+		// (String)job_detail_obj.get("remark_or_comment").toString();
+		String type_of_transaction = "";
+		String approval_status = "0";
+		String officers_grade = "";
+		String report_approved_by = "0";
+		String report_approved_by_id = "0";
+
+		// String job_number = (String) obj_main.getString("job_number");
+		if (transaction_approval_details == null || transaction_approval_details.equals("null")) {
+			// handle null case
+		} else {
+			JSONObject transaction_approval_details_obj =
+					new JSONObject(transaction_approval_details);
+
+			type_of_transaction =
+					transaction_approval_details_obj.optString("type_of_transaction", null);
+			approval_status =
+					transaction_approval_details_obj.optString("approval_status", null);
+			officers_grade =
+					transaction_approval_details_obj.optString("officers_grade", null);
+			report_approved_by =
+					transaction_approval_details_obj.optString("created_by", null);
+			report_approved_by_id =
+					transaction_approval_details_obj.optString("created_by_id", null);
+		}
+
+		ByteArrayOutputStream out_pdf = new ByteArrayOutputStream();
+		// file.;
+		try {
+
+			Document document = new Document(PageSize.A4, 60, 60, 100, 25);
+			PdfWriter writer = PdfWriter.getInstance(document, out_pdf);
+
+			final byte[] watermarkBytes;
+			try (InputStream logoStream = new ClassPathResource("static/assets/images/NewLogo.jpg").getInputStream()) {
+				watermarkBytes = logoStream.readAllBytes();
+			}
+			writer.setPageEvent(new PdfPageEventHelper() {
+				@Override
+				public void onEndPage(PdfWriter writer, Document document) {
+					try {
+						Image watermark = Image.getInstance(watermarkBytes);
+						watermark.scaleToFit(300f, 300f);
+						float x = (document.getPageSize().getWidth() - watermark.getScaledWidth()) / 2;
+						float y = (document.getPageSize().getHeight() - watermark.getScaledHeight()) / 2;
+						watermark.setAbsolutePosition(x, y);
+
+						PdfContentByte under = writer.getDirectContentUnder();
+						PdfGState graphicsState = new PdfGState();
+						graphicsState.setFillOpacity(0.08f);
+						under.saveState();
+						under.setGState(graphicsState);
+						under.addImage(watermark);
+						under.restoreState();
+					} catch (DocumentException | IOException e) {
+						throw new RuntimeException("Unable to add watermark to special publication list", e);
+					}
+				}
+			});
+
+			// document.addHeader("Header", "Header Text");
+
+			HeaderFooterPageEvent event = new HeaderFooterPageEvent();
+			event.extraValue = job_number + " (" + locality + ")";
+			writer.setPageEvent(event);
+
+			document.open();// PDF document opened........
+			PdfContentByte cb = writer.getDirectContent();
+
+
+			BarcodeQRCode barcodeQRCode = new BarcodeQRCode(job_number, 1000, 1000, null);
+			Image codeQrImage = barcodeQRCode.getImage();
+			codeQrImage.scaleAbsolute(90, 90);
+			codeQrImage.setAbsolutePosition(50, 730);
+			// codeQrImage.setAbsolutePosition(420, 690);
+			document.add(codeQrImage);
+
+
+			Image image1 = Image.getInstance(software_file_location + "NewLogo.jpg");
+			// imgPDF2.ScaleToFit(100.0F, 70.0F)
+			image1.scaleToFit(100.0F, 100.0F);
+			image1.setAbsolutePosition(240, 730);
+			// image1.setAbsolutePosition(50, 670);
+			document.add(image1);
+
+			Font font = new Font(FontFamily.TIMES_ROMAN);
+			Font font14pt = new Font(FontFamily.TIMES_ROMAN, 14);
+			Font font10pt = new Font(FontFamily.TIMES_ROMAN, 10);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			BaseFont bfaddress = BaseFont.createFont(BaseFont.TIMES_ROMAN, BaseFont.CP1252, BaseFont.NOT_EMBEDDED);
+			PdfContentByte cbaddress = writer.getDirectContent();
+			cbaddress.beginText();
+			cbaddress.setFontAndSize(bfaddress, 11);
+
+			cbaddress.setTextMatrix(435, 790);
+			cbaddress.showText(web_comp_address);
+			cbaddress.setTextMatrix(435, 778);
+			cbaddress.showText(web_city);
+			cbaddress.setTextMatrix(435, 766);
+			cbaddress.showText(("Tel: " + web_telephone));
+			cbaddress.setTextMatrix(435, 754);
+			cbaddress.showText(("Fax: " + web_fax_number));
+			cbaddress.setTextMatrix(435, 742);
+			cbaddress.showText(("Email: " + web_email));
+			cbaddress.setTextMatrix(435, 730);
+			cbaddress.showText("Web: www.lc.gov.gh");
+
+			cbaddress.setTextMatrix(435, 700);
+			Date now = new Date();
+			// cbaddress.showText("Date: " + now.toGMTString());
+
+			cbaddress.endText();
+
+			PdfContentByte canvas = writer.getDirectContent();
+			canvas.moveTo(0, 690);
+			canvas.lineTo(700, 690);
+			canvas.closePathStroke();
+
+			document.add(new Phrase(Chunk.NEWLINE));
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph p_1 = new Paragraph("LANDS COMMISSION", new Font(FontFamily.TIMES_ROMAN, 16, Font.BOLD));
+			p_1.setAlignment(Element.ALIGN_CENTER);
+			document.add(p_1);
+
+			// document.add(new Phrase(Chunk.NEWLINE));
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			
+			DateFormat dateFormat = new SimpleDateFormat("MMMM dd yyyy");
+			// DateFormat dateFormat = new SimpleDateFormat("dd MMMM yyyy");
+			Date date = new Date();
+			
+			LocalDate localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+			int year_c_d = localDate.getYear();
+			int month_c_d = localDate.getMonthValue();
+			int day_c_d = localDate.getDayOfMonth();
+
+			// int currentYear = year_c_d + 1900;
+
+			Paragraph reportTitle3 = new Paragraph(
+					specialNamesMonthDay_short[day_c_d] + " " + getMonth[month_c_d] + ", " + year_c_d,
+					new Font(FontFamily.TIMES_ROMAN, 12));
+			
+			reportTitle3.setAlignment(Element.ALIGN_RIGHT);
+			document.add(reportTitle3);
+
+			Paragraph reportAdd1 = new Paragraph(ra_first_line_address,
+					new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
+			reportAdd1.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportAdd1);
+
+			Paragraph reportAdd2 = new Paragraph(ra_second_line_address,
+					new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
+			reportAdd2.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportAdd2);
+
+			Paragraph reportAdd3 = new Paragraph(ra_third_line_address,
+					new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
+			reportAdd3.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportAdd3);
+
+			Paragraph reportAdd4 = new Paragraph(ra_fourth_line_address,
+					new Font(FontFamily.TIMES_ROMAN, 12, Font.BOLD));
+			reportAdd4.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportAdd4);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph reportSalutation = new Paragraph("Dear Sir/Madam,",
+					new Font(FontFamily.TIMES_ROMAN, 12));
+			reportSalutation.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportSalutation);
+
+			Paragraph reportTitle_title = new Paragraph("RE: " + business_process_sub_name + " OF LAND SITUATE AT " + locality,
+					new Font(FontFamily.TIMES_ROMAN, 14, Font.BOLD | Font.UNDERLINE));
+
+			reportTitle_title.setAlignment(Element.ALIGN_CENTER);
+			document.add(reportTitle_title);
+
+			// Paragraph reportTitle_JOB = new Paragraph("Job Number: " + job_number,
+			// 		new Font(FontFamily.TIMES_ROMAN, 12));
+
+			// reportTitle_JOB.setAlignment(Element.ALIGN_CENTER);
+			// document.add(reportTitle_JOB);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+			
+			LocalDateTime localDateTime = LocalDateTime.parse(created_date);
+
+			Month month_c = localDateTime.getMonth();
+			int day_c = localDateTime.getDayOfMonth();
+			int year_c = localDateTime.getYear();
+
+			Paragraph report_note1 = new Paragraph("The above subject matter refers.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note1.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note1);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph report_note2 = new Paragraph("The Public and Vested Lands Management Division (PVLMD) of Lands Commission is Considering the above-mentioned application.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note2.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note2);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph report_note3 = new Paragraph(
+				"I have been directed to request for your comments on the land use zoning of the subject site and its conformity to the approved planning scheme for the area.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note3.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note3);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph report_note4 = new Paragraph(
+				"Attached is a copy of the site plan of the subject site for your perusal.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note4.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note4);
+
+			Paragraph report_note5 = new Paragraph(
+				"Counting on your co-operation.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note5.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note5);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph report_note6 = new Paragraph(
+				"Thank you.", new Font(FontFamily.TIMES_ROMAN, 12));
+			report_note6.setAlignment(Element.ALIGN_JUSTIFIED);
+			document.add(report_note6);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			// Get the current date and time
+			LocalDateTime currentTime = LocalDateTime.now();
+			//System.out.println("Current DateTime: " + currentTime);
+
+			LocalDate date1 = currentTime.toLocalDate();
+			//System.out.println("Date : " + date1);
+
+			Month month = currentTime.getMonth();
+			int day = currentTime.getDayOfMonth();
+			int year = currentTime.getYear();
+
+
+
+			Paragraph reportsignpad = new Paragraph(
+					"...........................................................",
+					new Font(FontFamily.TIMES_ROMAN, 12));
+			reportsignpad.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportsignpad);
+
+			Paragraph reportTitle4 = new Paragraph("FOR: REGIONAL LANDS OFFICER",
+					new Font(FontFamily.TIMES_ROMAN, 12));
+			reportTitle4.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportTitle4);
+
+			Paragraph reportoddicer = new Paragraph(fullname, new Font(FontFamily.TIMES_ROMAN, 12));
+			reportoddicer.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportoddicer);
+
+			Paragraph reportOfficerGrader = new Paragraph("("+ designation + ")", new Font(FontFamily.TIMES_ROMAN, 12));
+			reportOfficerGrader.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportOfficerGrader);
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			Paragraph reportTitle5 = new Paragraph("CC: " + ar_name.toUpperCase(),
+					new Font(FontFamily.TIMES_ROMAN, 12));
+			reportTitle5.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportTitle5);
+
+			Paragraph reportTitle6 = new Paragraph(locality.toUpperCase(), new Font(FontFamily.TIMES_ROMAN, 12));
+			reportTitle6.setAlignment(Element.ALIGN_LEFT);
+			document.add(reportTitle6);
+			
+
+			document.add(new Phrase(Chunk.NEWLINE));
+
+			// Paragraph reportTitle_JOB1 = new Paragraph("Job Number: " + job_number,
+			// 		new Font(FontFamily.TIMES_ROMAN, 12));
+			// reportTitle_JOB1.setAlignment(Element.ALIGN_RIGHT);
+			// document.add(reportTitle_JOB1);
+
+			
+
+			document.close();
+
+			return out_pdf.toByteArray();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			return out_pdf.toByteArray(); // Return original PDF if stamping fails
+		}
 	}
 }

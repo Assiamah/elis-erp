@@ -18,19 +18,19 @@
 .elis-application-details .section-header .avatar{background:#ffffff30!important;color:white!important}
 .elis-application-details .section-header .btn-outline-dark{border-color:#ffffffa8;color:white}
 .elis-application-details .section-header .btn-outline-dark:hover{background:white;color:var(--dark)}
-.elis-application-details .btn-primary,.elis-application-details .btn-info:not(.view-minute-btn){background:var(--eg)!important;border-color:var(--eg)!important;color:#fff!important}
-.elis-application-details .btn-primary:hover,.elis-application-details .btn-info:not(.view-minute-btn):hover{background:var(--dark)!important;border-color:var(--dark)!important}
-.elis-application-details .btn-outline-primary,.elis-application-details .btn-outline-info{color:var(--eg)!important;border-color:var(--eg)!important}
-.elis-application-details .btn-outline-primary:hover,.elis-application-details .btn-outline-info:hover{background:var(--eg)!important;color:white!important}
+/* .elis-application-details .btn-primary,.elis-application-details .btn-info:not(.view-minute-btn){background:var(--eg)!important;border-color:var(--eg)!important;color:#fff!important}
+.elis-application-details .btn-primary:hover,.elis-application-details .btn-info:not(.view-minute-btn):hover{background:var(--dark)!important;border-color:var(--dark)!important} */
+/* .elis-application-details .btn-outline-primary,.elis-application-details .btn-outline-info{color:var(--eg)!important;border-color:var(--eg)!important}
+.elis-application-details .btn-outline-primary:hover,.elis-application-details .btn-outline-info:hover{background:var(--eg)!important;color:white!important} */
 .elis-application-details .badge.bg-primary{background:var(--eg)!important}
-.elis-application-details .table{font-size:12px}.elis-application-details .table thead th{background:var(--dark)!important;color:white!important;border-color:var(--eg)!important;padding:10px;white-space:nowrap}
-.elis-application-details .table tbody td{padding:9px;vertical-align:middle}.elis-application-details .table-hover tbody tr:hover{background:#edf9f2!important}
+/* .elis-application-details .table{font-size:12px}.elis-application-details .table thead th{background:var(--dark)!important;color:white!important;border-color:var(--eg)!important;padding:10px;white-space:nowrap}
+.elis-application-details .table tbody td{padding:9px;vertical-align:middle}.elis-application-details .table-hover tbody tr:hover{background:#edf9f2!important} */
 .elis-application-details #sidebarAccordion{border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .elis-application-details #sidebarAccordion .accordion-item{border-color:#d9eee2}
 .elis-application-details #sidebarAccordion .accordion-button{background:#eff9f3;color:var(--dark);font-weight:650;box-shadow:none}
 .elis-application-details #sidebarAccordion .accordion-button:not(.collapsed){background:var(--gradient);color:white}
-.elis-application-details #sidebarAccordion .accordion-button:not(.collapsed):after{filter:brightness(0) invert(1)}
-.elis-application-details #sidebarAccordion .accordion-button:focus{box-shadow:0 0 0 3px #087b582b}
+/* .elis-application-details #sidebarAccordion .accordion-button:not(.collapsed):after{filter:brightness(0) invert(1)}
+.elis-application-details #sidebarAccordion .accordion-button:focus{box-shadow:0 0 0 3px #087b582b} */
 .elis-application-details #parcelMap{border:1px solid var(--border);border-radius:10px;overflow:hidden}
 .elis-application-details .process-step-card{position:relative;padding:1.5rem;border:1px solid #e4ebe7;border-radius:12px;margin-bottom:1.5rem;transition:box-shadow .2s}
 .elis-application-details .process-step-card:hover{box-shadow:0 6px 20px #07543f18}
@@ -45,14 +45,18 @@
 .elis-application-details .objected-status-pill{display:inline-flex;gap:.4rem;background:#dc35451a;color:#b02a37;padding:.4rem .8rem;border-radius:30px;font-weight:700}
 .elis-application-details .alert-info{background:var(--soft);border-left:4px solid var(--eg)!important;color:var(--dark)}
 .elis-application-details .form-control:focus,.elis-application-details .form-select:focus{border-color:var(--eg);box-shadow:0 0 0 .2rem #087b5825}
-.elis-application-details .scrollable-col{overflow-y:auto;max-height:100%}
+.elis-application-details .review-content-row{height:calc(100vh - 250px);min-height:480px}
+.elis-application-details .scrollable-col{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#bfd1c5 transparent}
+.elis-application-details .scrollable-col::-webkit-scrollbar{width:8px}
+.elis-application-details .scrollable-col::-webkit-scrollbar-thumb{background:#bfd1c5;border:2px solid transparent;border-radius:8px;background-clip:padding-box}
+.elis-application-details .scrollable-col::-webkit-scrollbar-thumb:hover{background:#91b09d;border:2px solid transparent;background-clip:padding-box}
 .elis-application-details .process-action-buttons{flex-wrap:wrap}.elis-application-details .process-action-buttons .btn{white-space:nowrap}
 .elis-application-details .data-label{color:#61766a;font-size:12px;margin-bottom:3px}.elis-application-details .data-value{color:#203f31;font-weight:600;overflow-wrap:anywhere}
-@media(max-width:991px){.elis-application-details .scrollable-col{max-height:none;overflow:visible}.elis-application-details .process-step-card{padding:1rem}.elis-application-details .step-details{margin-left:.5rem;padding-left:1rem}.elis-application-details .section-header{flex-wrap:wrap;gap:12px}}
+@media(max-width:991px){.elis-application-details .review-content-row{height:auto;min-height:0}.elis-application-details .scrollable-col{height:65vh;min-height:380px;overflow-y:auto}.elis-application-details .process-step-card{padding:1rem}.elis-application-details .step-details{margin-left:.5rem;padding-left:1rem}.elis-application-details .section-header{flex-wrap:wrap;gap:12px}}
 </style>
 <div class="main-content app-content elis-application-details"><div class="container-fluid page-container">
 <div class="page-header-breadcrumb mb-3"><div class="d-flex align-items-center justify-content-between flex-wrap gap-2"><h1 class="page-title fw-bold fs-18 mb-0">Application Details</h1><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a href="javascript:void(0);">ELIS</a></li><li class="breadcrumb-item active text-white">Application Details</li></ol></div></div>
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"><div class="d-flex align-items-center gap-3"><span class="badge bg-primary fs-6">${job_number}</span><h5 class="mb-0">${ar_name}</h5></div><button type="button" onclick="history.go(-1)" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-2"></i>Back to List</button></div>
+<div class="application-identity-bar d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"><div class="d-flex align-items-center gap-3"><span class="badge bg-primary fs-6">${job_number}</span><h5 class="mb-0">${ar_name}</h5></div><button type="button" onclick="history.go(-1)" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-2"></i>Back to List</button></div>
 <c:if test="${active_case_objection > 0 && business_process_sub_name != 'APPLICATION FOR OBJECTION' && job_purpose != 'Update Objection Status'}"><div class="objected-application-alert p-3 mb-4"><div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><div class="d-flex align-items-center gap-3"><span class="objected-icon rounded-circle d-inline-flex align-items-center justify-content-center"><i class="bi bi-exclamation-octagon fs-4"></i></span><div><span class="objected-status-pill">Application Objected</span><div class="text-danger fw-semibold mt-1">${active_case_objection} objection${active_case_objection > 1 ? 's' : ''} recorded against this application.</div></div></div><button class="btn btn-danger btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#collapseObjections"><i class="bi bi-eye me-1"></i>View Objections</button></div></div></c:if>
 <input type="hidden" id="cs_main_case_number" name="cs_main_case_number" value="${case_number}">
 <input type="hidden" id="cs_main_job_number" name="cs_main_job_number" value="${job_number}">
@@ -61,6 +65,7 @@
 <input type="hidden" id="cs_main_business_process_sub_id" value="${business_process_sub_id}">
 <input type="hidden" id="cs_main_business_process_sub_name" value="${business_process_sub_name}">
 <input type="hidden" id="cs_main_client_number" value="${phone_number}">
+<input type="hidden" id="cs_main_locality" value="${locality}">
 <input type="hidden" id="cs_main_transaction_number" name="cs_main_transaction_number" value="${transaction_number}">
 <input type="hidden" id="txt_new_lc_registration_district_number" name="txt_new_lc_registration_district_number" value="${registration_district_number}">
 <input type="hidden" id="txt_new_lc_registration_section_number" name="txt_new_lc_registration_section_number" value="${registration_section_number}">
@@ -70,7 +75,7 @@
 <input type="hidden" id="cs_main_ar_name" name="cs_main_ar_name" value="${ar_name}">
 <input type="hidden" id="lc_fr_bl_wkt_polygon" name="lc_fr_bl_wkt_polygon" value="${fn:escapeXml(parcel_wkt)}">
 <c:forEach items="${mother_to_child_link_list}" var="mother_to_child_link_row"><input type="hidden" name="es_case_number" id="m_es_case_number" value="${mother_to_child_link_row.mc_case_number}"><input type="hidden" name="es_job_number" id="m_es_job_number" value="${mother_to_child_link_row.mc_job_number}"></c:forEach>
-<div class="row g-4" style="min-height:100vh"><div class="col-lg-8 scrollable-col">
+<div class="row g-4 review-content-row"><div class="col-lg-8 scrollable-col">
 <div class="card mb-4"><div class="card-header section-header d-flex justify-content-between align-items-center"><div class="d-flex align-items-center gap-3"><span class="avatar avatar-md rounded-circle"><i class="bi bi-file-text fs-5"></i></span><h6 class="mb-0 fw-bold">Case Summary</h6></div><button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="collapse" data-bs-target="#caseSummaryCollapse"><i class="bi bi-chevron-down me-1"></i>Click to Expand</button></div><div class="collapse" id="caseSummaryCollapse"><div class="card-body">
 <div class="card mb-3"><div class="card-header section-header"><h6 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Parcel Attributes</h6></div><div class="card-body"><div class="row g-3">
 <div class="col-md-4"><div class="data-label">Date Created</div><div class="data-value">${empty created_date ? "--" : created_date}</div></div>

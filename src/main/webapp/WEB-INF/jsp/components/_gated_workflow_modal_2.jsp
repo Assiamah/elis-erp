@@ -4386,6 +4386,108 @@ Thank you.</textarea>
 </div>
 </c:if>
 
+<!-- Send Message to Applicant Modal -->
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'send_message_to_applicant'}">
+<div class="modal fade modal-blur" id="send_message_to_applicant" tabindex="-1" aria-labelledby="sendMessageToApplicantModalLabel" aria-hidden="true" data-bs-backdrop="static" data-short-review-modal="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white border-0 py-3">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-white bg-opacity-20 py-2 px-3 me-3">
+                        <i class="fas fa-envelope text-primary fa-2x"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title text-white fw-bold" id="sendMessageToApplicantModalLabel">
+                            Send Message to Applicant
+                        </h5>
+                        <p class="text-white-50 small mb-0">Notify the applicant about their application</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <div class="card border-0 bg-light bg-gradient mb-4">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <h6 class="fw-bold mb-0 text-dark"><i class="fas fa-briefcase me-2 text-primary"></i>Application Details</h6>
+                            <span class="badge bg-info px-3 py-2"><i class="fas fa-comment-dots me-1"></i>Message</span>
+                        </div>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-start">
+                                    <div class="bg-primary bg-opacity-10 rounded p-2 me-2"><i class="fas fa-file-invoice text-primary"></i></div>
+                                    <div><small class="text-muted d-block">Case Number</small><span class="fw-semibold small" id="message_applicant_case_number" data-short-hydrate="send_message_to_applicant-1" data-short-content="true">${case_number}</span></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-start">
+                                    <div class="bg-info bg-opacity-10 rounded p-2 me-2"><i class="fas fa-briefcase text-info"></i></div>
+                                    <div><small class="text-muted d-block">Job Number</small><span class="fw-semibold small" id="message_applicant_job_number" data-short-hydrate="send_message_to_applicant-2" data-short-content="true">${job_number}</span></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-start">
+                                    <div class="bg-success bg-opacity-10 rounded p-2 me-2"><i class="fas fa-user text-success"></i></div>
+                                    <div><small class="text-muted d-block">Applicant Name</small><span class="fw-semibold small" id="message_applicant_name" data-short-hydrate="send_message_to_applicant-3" data-short-content="true">${ar_name}</span></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-start">
+                                    <div class="bg-warning bg-opacity-10 rounded p-2 me-2"><i class="fas fa-tag text-warning"></i></div>
+                                    <div><small class="text-muted d-block">Application Type</small><span class="fw-semibold small" id="message_applicant_application_type" data-short-hydrate="send_message_to_applicant-4" data-short-content="true">${business_process_sub_name}</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="sendMessageToApplicantForm" method="post" class="needs-validation" novalidate>
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white border-0 pt-3 pb-0">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-info bg-opacity-10 p-2 rounded-circle me-2"><i class="fas fa-paper-plane text-info"></i></div>
+                                <h6 class="fw-bold mb-0">Message Details</h6>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold text-muted small text-uppercase">Notification Method</label>
+                                    <div class="d-flex gap-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="send_message_method_sms" checked>
+                                            <label class="form-check-label" for="send_message_method_sms"><i class="fas fa-sms text-primary me-1"></i>SMS</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="send_message_method_email" checked>
+                                            <label class="form-check-label" for="send_message_method_email"><i class="fas fa-envelope text-primary me-1"></i>Email</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label for="send_message_applicant_custom_message" class="form-label fw-semibold text-muted small text-uppercase">Message</label>
+                                    <textarea class="form-control bg-light" id="send_message_applicant_custom_message" rows="7" maxlength="500" placeholder="Enter the message for the applicant"></textarea>
+                                    <div class="d-flex justify-content-between mt-1">
+                                        <div class="form-text text-muted"><i class="fas fa-info-circle me-1"></i>Maximum 500 characters</div>
+                                        <span class="text-muted small" id="send_message_applicant_char_count">0/500</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer bg-light border-0 px-4 py-3">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal"><i class="fas fa-times me-2"></i>Cancel</button>
+                <button type="submit" form="sendMessageToApplicantForm" class="btn btn-success px-5" id="sendMessageToApplicantButton"><i class="fas fa-paper-plane me-2"></i>Send Message</button>
+            </div>
+        </div>
+    </div>
+</div>
+</c:if>
+
 <!-- Generate Barcode on Plan Modal -->
 <c:if test="${empty short_review_modal_id or short_review_modal_id == 'generate_barcode_on_plan'}">
 <div class="modal fade effect-fade modal-blur" id="generate_barcode_on_plan" tabindex="-1" aria-labelledby="generateBarcodeModalLabel" aria-hidden="true" data-bs-backdrop="static" data-short-review-modal="true">
