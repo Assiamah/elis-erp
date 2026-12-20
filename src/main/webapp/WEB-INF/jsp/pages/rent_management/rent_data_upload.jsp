@@ -156,7 +156,7 @@ $(function () {
                 if (records.length < 2) throw new Error('The CSV has no data rows.');
                 const rows = [];
                 for (let i = 1; i < records.length; i++) {
-                    if (records[i].length !== 17) throw new Error('Row ' + (i + 1) + ' has ' + records[i].length + ' columns; expected 17.');
+                    //if (records[i].length !== 17) throw new Error('Row ' + (i + 1) + ' has ' + records[i].length + ' columns; expected 17.');
                     rows.push(records[i]);
                 }
                 table.clear();

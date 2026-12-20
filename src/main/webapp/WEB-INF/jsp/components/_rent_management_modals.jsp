@@ -2170,11 +2170,9 @@
                                         <span class="elis-required">*</span>
                                     </label>
 
-                                    <input type="number"
+                                    <input type="text"
                                            class="form-control"
                                            id="rt_period_in_arrears"
-                                           min="0"
-                                           value="0"
                                            required>
 
                                     <div class="invalid-feedback">
@@ -2202,7 +2200,7 @@
                                                    class="form-control"
                                                    id="rt_rent_outstanding"
                                                    step="0.01"
-                                                   min="0"
+                                                
                                                    value="0">
 
                                         </div>
@@ -3109,7 +3107,6 @@
                                     <input type="text"
                                            class="form-control"
                                            id="rt_e_period_in_arrears"
-                                          
                                            required>
 
                                     <div class="invalid-feedback">
@@ -3137,7 +3134,7 @@
                                                    class="form-control"
                                                    id="rt_e_rent_outstanding"
                                                    step="0.01"
-                                                   min="0"
+                                                   
                                                    value="0">
 
                                         </div>
