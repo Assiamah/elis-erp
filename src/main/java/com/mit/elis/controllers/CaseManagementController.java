@@ -1016,12 +1016,18 @@ public class CaseManagementController {
 			applications_obj = new JSONObject(web_service_response_rlc_meeting);
 
 			String all_list = applications_obj.get("ready_for_rlc_meeting_list").toString();
+			String history_list = applications_obj.has("rlc_meeting_history_list")
+					? applications_obj.get("rlc_meeting_history_list").toString()
+					: "[]";
 
 			Gson googleJson = new Gson();
 			ArrayList javaArrayListFromGSON = googleJson.fromJson(all_list, ArrayList.class);
+			ArrayList rlcHistoryListFromGSON = googleJson.fromJson(history_list, ArrayList.class);
 
 
-			request.setAttribute("ready_for_rlc_meeting", javaArrayListFromGSON);
+			request.setAttribute("ready_for_rlc_meeting_list", javaArrayListFromGSON);
+			request.setAttribute("ready_for_rlc_meeting", javaArrayListFromGSON.size());
+			request.setAttribute("rlc_meeting_history_list", rlcHistoryListFromGSON);
 			request.setAttribute("count_for_approved_rlc_meeting_application", applications_obj.get("count_for_approved_rlc_meeting_application".toString()));
 			request.setAttribute("count_for_rejected_rlc_meeting_application", applications_obj.get("count_for_rejected_rlc_meeting_application".toString()));
 			request.setAttribute("page_name", "rlc_meeting_list_management");
@@ -5334,7 +5340,7 @@ String digital_workflow_steps = case_obj.get("digital_workflow_steps").toString(
 				request.setAttribute("page_name_", "review_application_progress_details");
                 request.setAttribute("page_name", "application_review_details_advanced");
 
-	
+
 				// //System.out.println(business_process_sub_name);
 						model.addAttribute("content", "../pages/client_application/_application_review_details_ai.jsp"); return "layouts/app";
 
@@ -12196,6 +12202,62 @@ request.setAttribute("rq_id",rq_id);
 		}
 		// return "";
 	}
+
+
+   
+
+
+		@RequestMapping("/compliance_rlc")
+	@GetMapping
+	public String compliance_rlc(HttpSession session, Model model, HttpServletRequest request, HttpServletResponse response) {
+
+		// HttpSession session = request.getSession();
+
+		String servletName = request.getServletPath();
+		servletName = servletName.replace("/", "");
+		String assigenedmenus = (String) session.getAttribute("menus_com");
+		boolean isFound = false;
+		try {
+			isFound = assigenedmenus.contains(servletName); // true
+		} catch (Exception e) {
+		}
+
+		// Log User out if the user tries to access right not assigned
+		if (!isFound) {
+			request.setAttribute("login", "Please this is not alllowed");
+			//
+			 model.addAttribute("content", "../auth/login.jsp");return "layouts/guest";
+
+		}
+		if ((String) session.getAttribute("userid") != null || (String) session.getAttribute("userid") != "") {
+
+			cls_casemgt casemgt_web_service = new cls_casemgt();
+			/*
+			 * String web_service_response_menu = null;
+			 * web_service_response_menu = casemgt_web_service
+			 * .load_application_batched_to_user((String)
+			 * session.getAttribute("userid")); JSONObject menu_obj; menu_obj =
+			 * new JSONObject(web_service_response_menu); String all_menus =
+			 * menu_obj.get("data").toString();
+			 * 
+			 * Gson googleJson = new Gson(); ArrayList javaArrayListFromGSON =
+			 * googleJson.fromJson(all_menus, ArrayList.class);
+			 * request.setAttribute("applicationlist", javaArrayListFromGSON);
+			 */
+			request.setAttribute("page_name", "compliance_rlc");
+			request.setAttribute("page_sub_name", "regional_compliance");
+					model.addAttribute("content", "../pages/client_application/compliance_rlc.jsp"); return "layouts/app";
+
+		} else {
+			request.setAttribute("login", "sessionout");
+			// System.out.println("If Not success");
+			 model.addAttribute("content", "../auth/login.jsp");return "layouts/guest";
+
+		}
+		// return "";
+	}
+
+
 
 	@RequestMapping("/compliance2")
 	@GetMapping

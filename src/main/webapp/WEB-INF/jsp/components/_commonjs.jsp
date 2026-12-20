@@ -92,7 +92,7 @@
 
 
 <!-- Echarts-->
-${(page_name == "compliance_cst") || (page_name == "director_compliance") || (page_name == "csau_monitoring")  || (page_name == "compliance") || (page_name=="unit_case_management_revised") || (page_name == "account-reports") ||(page_name == "rent_report_dashboard")  || (page_name=="compliance_no_login") || (page_name == "focal_compliance_person") ? "<script src='assets/libs/echarts/dist/echarts.min.js'></script> " : ""}
+${(page_name == "compliance_cst") || (page_name == "director_compliance") || (page_name == "csau_monitoring") || (page_name == "compliance_rlc") || (page_name == "compliance") || (page_name=="unit_case_management_revised") || (page_name == "account-reports") ||(page_name == "rent_report_dashboard")  || (page_name=="compliance_no_login") || (page_name == "focal_compliance_person") ? "<script src='assets/libs/echarts/dist/echarts.min.js'></script> " : ""}
 ${page_name == "executive_dashboard" ? "<script src='assets/libs/chart.js/Chart.min.js'></script>" : ""}
 ${page_name == "csau_monitoring"  ? "<script src='assets/libs/chart.js/Chart.min.js'></script>" : ""}
 
@@ -142,6 +142,9 @@ ${(page_name == "compliance_cst") || (page_name == "compliance") || (page_name==
 ${(page_name == "compliance_cst") ? "<script src='js-pages//compliance_cst.js'></script> " : ""}
 
 ${(page_name == "compliance_cst") ? "<script src='js-pages/corporate_application.js'></script> " : ""}
+
+${(page_name == "compliance_rlc") ? "<script src='js-pages//compliance_rlc.js'></script> " : ""}
+
 
 ${(page_name == "application_review_details_advanced") || (page_name == "add_new_case_template") || (page_name == "deed_data_capture") ? "<script src='js-pages/gated_workflow.js?v=20260824-2'></script>" : ""}
 ${page_name == "deed_data_capture" ? "<script src='js-pages/deed_data_capture.js'></script>" : ""}

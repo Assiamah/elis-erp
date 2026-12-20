@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Set;
 
 import org.codehaus.jettison.json.JSONException;
 import org.springframework.ui.Model;
@@ -81,6 +82,54 @@ public class GenerateCaseReports {
 		case_reports_cl.web_chairman_regional_land_commission = (String) session
 				.getAttribute("web_chairman_regional_land_commission");
 		case_reports_cl.web_office_region = (String) session.getAttribute("web_office_region");
+
+		if ("save_load_offer_letter_content".equals(request_type)) {
+			String action = request.getParameter("action");
+			String jobNumber = request.getParameter("job_number");
+			String caseNumber = request.getParameter("case_number");
+			String transactionNumber = request.getParameter("transaction_number");
+			String offerType = request.getParameter("offer_type");
+			String content = request.getParameter("remarks_or_notes");
+			if (!"load".equals(action) && !"save".equals(action)) {
+				response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+				return "{\"success\":false,\"message\":\"Unsupported note action.\"}";
+			}
+			if (jobNumber == null || jobNumber.isBlank() || caseNumber == null || caseNumber.isBlank()
+					|| ("save".equals(action) && (offerType == null || offerType.isBlank()
+							|| content == null || content.isBlank()))) {
+				response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+				return "{\"success\":false,\"message\":\"Job number, case number, offer type, and content are required.\"}";
+			}
+			if (content != null && content.length() > 200000) {
+				response.setStatus(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
+				return "{\"success\":false,\"message\":\"Offer letter content exceeds the allowed size.\"}";
+			}
+
+			JSONObject noteRequest = new JSONObject();
+			noteRequest.put("action", action);
+			noteRequest.put("job_number", jobNumber);
+			noteRequest.put("case_number", caseNumber);
+			noteRequest.put("transaction_number", transactionNumber == null ? caseNumber : transactionNumber);
+			noteRequest.put("type_of_compose_note", offerType == null ? "" : offerType);
+			noteRequest.put("remarks_or_notes", content == null ? "" : content);
+			noteRequest.put("business_process_name", request.getParameter("business_process_name"));
+			noteRequest.put("business_process_sub_name", request.getParameter("business_process_sub_name"));
+			noteRequest.put("overseen_region_code", session.getAttribute("regional_code"));
+			noteRequest.put("created_by", session.getAttribute("fullname"));
+			noteRequest.put("created_by_id", session.getAttribute("userid"));
+			noteRequest.put("updated_by", session.getAttribute("fullname"));
+			noteRequest.put("updated_by_id", session.getAttribute("userid"));
+
+			String noteResponse = casemgt_cl.save_load_lc_compose_notes(
+					cls_url_config.getWeb_service_url_ser(),
+					cls_url_config.getWeb_service_url_ser_api_key(), noteRequest.toString());
+			response.setContentType("application/json;charset=UTF-8");
+			if (noteResponse == null || noteResponse.isBlank() || "Data Not Received".equals(noteResponse)) {
+				response.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
+				return "{\"success\":false,\"message\":\"Compose note service is unavailable.\"}";
+			}
+			return noteResponse;
+		}
 
 		if (request_type.equals("request_to_generate_register_unsigned")) {
 
@@ -1280,13 +1329,37 @@ public class GenerateCaseReports {
 			String case_number = request.getParameter("case_number");
 			String job_number = request.getParameter("job_number");
 			String ir_business_process_sub_name = request.getParameter("ir_business_process_sub_name");
+			String offer_letter_type = request.getParameter("offer_letter_type");
+			String offer_letter_content = request.getParameter("offer_letter_content");
+			Set<String> supportedOfferTypes = Set.of(
+					"Surrender & Renewal of Lease", "Renewal of Lease", "Allocation",
+					"Variation of Lease", "Formal Lease");
+			if (case_number == null || case_number.isBlank()
+					|| job_number == null || job_number.isBlank()
+					|| !supportedOfferTypes.contains(offer_letter_type)
+					|| offer_letter_content == null || offer_letter_content.isBlank()) {
+				response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+				response.setContentType("text/plain;charset=UTF-8");
+				return "Case number, job number, a supported offer letter type, and template content are required.";
+			}
+			if (org.jsoup.Jsoup.parseBodyFragment(offer_letter_content).text().isBlank()) {
+				response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+				response.setContentType("text/plain;charset=UTF-8");
+				return "Offer letter content cannot be empty.";
+			}
+			if (offer_letter_content.length() > 200000) {
+				response.setStatus(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
+				response.setContentType("text/plain;charset=UTF-8");
+				return "Offer letter content exceeds the allowed size.";
+			}
 			//System.out.println(ir_business_process_sub_name);
 			//System.out.println(request_type);
 
 			String contextPath = cls_url_config.getCase_upload_location();
 			// String contextPath
 			// ="C:\\gelisscans\\scanpdf\\LCGARGACN37542018\\";
-			String pdfFileName = case_number + "_planning_comment_letter" + timeStamp + ".pdf";
+			String offerTypeFileToken = offer_letter_type.replaceAll("[^A-Za-z0-9]+", "_");
+			String pdfFileName = case_number + "_offer_letter_" + offerTypeFileToken + "_" + timeStamp + ".pdf";
 
 			// String pdfFileName = "timer.pdf";
 
@@ -1307,7 +1380,7 @@ public class GenerateCaseReports {
 				buffer = case_reports_cl.create_offer_letter(cls_url_config.getWeb_service_url_ser(),
 						cls_url_config.getWeb_service_url_ser_api_key(), cls_url_config.getSoftfile_location(),
 						case_number, job_number,
-						ir_business_process_sub_name,
+						ir_business_process_sub_name, offer_letter_type, offer_letter_content,
 						session.getAttribute("fullname").toString(), files_pdf_jackets_p);
 			} catch (SQLException e) {
 				// TODO Auto-generated catch block
@@ -1318,6 +1391,11 @@ public class GenerateCaseReports {
 			} catch (Exception e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
+			}
+			if (buffer == null || buffer.length == 0) {
+				response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+				response.setContentType("text/plain;charset=UTF-8");
+				return "Unable to generate the offer letter PDF.";
 			}
 			// File pdfFile = new File(contextPath + pdfFileName);
 		//byte[] buffer = null;
@@ -1331,7 +1409,7 @@ public class GenerateCaseReports {
 					
 	
 		pdf_upload_obj.put("doc_name",job_number);
-		pdf_upload_obj.put("doc_description","Offer Latter");
+		pdf_upload_obj.put("doc_description",offer_letter_type);
 		pdf_upload_obj.put("doc_category","case_docs");
 		pdf_upload_obj.put("doc_app_uploaded","elis");
 		pdf_upload_obj.put("doc_uploaded_by",session.getAttribute("fullname").toString());
@@ -4715,6 +4793,58 @@ public class GenerateCaseReports {
 							cls_url_config.getSoftfile_location(), case_number, job_number);
 
 				}
+
+			} catch (Exception e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+
+			// out.println(cert_template);
+
+			return cert_template;
+
+		}
+
+		if (request_type.equals("request_to_compose_offer_letter_template")) {
+
+			String case_number = request.getParameter("case_number");
+			String job_number = request.getParameter("job_number");
+			String offer_type = request.getParameter("offer_type");
+
+			String business_process_sub_name = request.getParameter("business_process_sub_name");
+			// String registration_section_number =
+			// request.getParameter("registration_section_number");
+
+			String cert_template = "";
+			 try {
+			// 	if (offer_type.equals("Surrender & Renewal of Lease")) {
+
+			// 		cert_template =  case_reports_cl.create_offer_letter_template(
+			// 				cls_url_config.getWeb_service_url_ser(), cls_url_config.getWeb_service_url_ser_api_key(),
+			// 				cls_url_config.getSoftfile_location(), case_number, job_number, offer_type);
+
+			// 	} else if (business_process_sub_name
+			// 			.equals("Renewal of Lease")) {
+			// 		cert_template =  case_reports_cl.create_consent_certificate_template(
+			// 				cls_url_config.getWeb_service_url_ser(), cls_url_config.getWeb_service_url_ser_api_key(),
+			// 				cls_url_config.getSoftfile_location(), case_number, job_number);
+			// 	} else if (business_process_sub_name.equals("Allocation")) {
+			// 		cert_template =  case_reports_cl.create_concurrence_certificate_template(
+			// 				cls_url_config.getWeb_service_url_ser(), cls_url_config.getWeb_service_url_ser_api_key(),
+			// 				cls_url_config.getSoftfile_location(), case_number, job_number);
+			// 	} else if (business_process_sub_name.equals("Variation of Lease")) {
+			// 		cert_template =  case_reports_cl.create_consent_certificate_template(
+			// 				cls_url_config.getWeb_service_url_ser(), cls_url_config.getWeb_service_url_ser_api_key(),
+			// 				cls_url_config.getSoftfile_location(), case_number, job_number);
+			// 	} else if (business_process_sub_name.equals("Formal Lease")) {
+			// 		cert_template =  case_reports_cl.create_consent_certificate_template(
+			// 				cls_url_config.getWeb_service_url_ser(), cls_url_config.getWeb_service_url_ser_api_key(),
+			// 				cls_url_config.getSoftfile_location(), case_number, job_number);
+			// 	}
+
+				cert_template =  case_reports_cl.create_offer_letter_template(
+							cls_url_config.getWeb_service_url_ser(), cls_url_config.getWeb_service_url_ser_api_key(),
+							cls_url_config.getSoftfile_location(), case_number, job_number, offer_type);
 
 			} catch (Exception e) {
 				// TODO Auto-generated catch block

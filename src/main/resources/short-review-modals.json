@@ -122,6 +122,14 @@
     "template": "_gated_workflow_modal.jsp",
     "collections": []
   },
+  "release_offer_letter_and_record_applicant": {
+    "template": "_gated_workflow_modal_3.jsp",
+    "collections": []
+  },
+  "receive_acceptance_offer_and_record_date": {
+    "template": "_gated_workflow_modal_3.jsp",
+    "collections": []
+  },
   "check_availability_of_mother_file": {
     "template": "_gated_workflow_modal.jsp",
     "collections": []

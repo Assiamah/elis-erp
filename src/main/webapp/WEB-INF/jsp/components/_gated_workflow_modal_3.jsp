@@ -5623,6 +5623,152 @@
 </div>
 </c:if>
 
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'prepare_offer_letter'}">
+<div class="modal fade modal-blur effect-scale" id="prepare_offer_letter" tabindex="-1"
+     aria-labelledby="prepareOfferLetterLabel" aria-hidden="true" data-bs-backdrop="static"
+     data-job-number="${fn:escapeXml(job_number)}"
+     data-case-number="${fn:escapeXml(case_number)}"
+     data-process-sub-name="${fn:escapeXml(business_process_sub_name)}"
+     data-business-process-name="${fn:escapeXml(business_process_name)}">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white border-bottom-0">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white bg-opacity-10" style="width:48px;height:48px">
+                        <i class="fas fa-file-signature text-primary fs-4"></i>
+                    </span>
+                    <div>
+                        <h5 class="modal-title text-white mb-1" id="prepareOfferLetterLabel">Prepare Offer Letter</h5>
+                        <p class="mb-0 small opacity-75">Select the offer type and compose its letter content</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3 p-lg-4">
+                <div class="row g-4 h-100">
+                    <div class="col-lg-6 d-flex flex-column scrollable-col">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6"><div class="border rounded-3 p-3 h-100 bg-light"><div class="small text-muted mb-1">Job Number</div><div class="fw-semibold">${empty fn:trim(job_number) ? '--' : fn:escapeXml(fn:trim(job_number))}</div></div></div>
+                            <div class="col-md-6"><div class="border rounded-3 p-3 h-100 bg-light"><div class="small text-muted mb-1">Case Number</div><div class="fw-semibold">${empty fn:trim(case_number) ? '--' : fn:escapeXml(fn:trim(case_number))}</div></div></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="offer_letter_type">Offer Letter Type <span class="text-danger">*</span></label>
+                            <select class="form-select" id="offer_letter_type" required>
+                                <option value="" selected disabled>-- Select offer letter type --</option>
+                                <option value="Surrender &amp; Renewal of Lease">Surrender &amp; Renewal of Lease</option>
+                                <option value="Renewal of Lease">Renewal of Lease</option>
+                                <option value="Allocation">Allocation</option>
+                                <option value="Variation of Lease">Variation of Lease</option>
+                                <option value="Formal Lease">Formal Lease</option>
+                            </select>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <label class="form-label fw-semibold mb-0" for="offer_letter_template_content">Offer Letter Template</label>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btn_compose_offer_letter_template">
+                                <i class="bi bi-pencil-square me-1"></i>Compose Template
+                            </button>
+                        </div>
+                        <div id="offer_letter_template_content" class="bg-white" style="min-height:420px"></div>
+                        <div class="form-text mt-2">Compose the offer letter content for the selected offer type.</div>
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary" id="btn_save_offer_letter_content">
+                                <i class="fas fa-save me-2"></i>Save Content
+                            </button>
+                            <button type="button" class="btn btn-success" id="btn_generate_offer_letter">
+                                <i class="fas fa-file-pdf me-2"></i>Generate Offer Letter
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 d-flex flex-column scrollable-col">
+                        <div class="_gated_workflow_documents h-100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</c:if>
+
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'review_offer_letter'}">
+<div class="modal fade modal-blur effect-scale" id="review_offer_letter" tabindex="-1"
+     aria-labelledby="reviewOfferLetterLabel" aria-hidden="true" data-bs-backdrop="static"
+     data-job-number="${fn:escapeXml(job_number)}"
+     data-case-number="${fn:escapeXml(case_number)}"
+     data-process-sub-name="${fn:escapeXml(business_process_sub_name)}"
+     data-business-process-name="${fn:escapeXml(business_process_name)}">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header text-white border-0" style="background:linear-gradient(120deg,#155e49,#218466)">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white bg-opacity-10" style="width:46px;height:46px">
+                        <i class="fas fa-file-signature fs-5 text-success"></i>
+                    </span>
+                    <div>
+                        <h5 class="modal-title mb-1 text-white" id="reviewOfferLetterLabel">Review Offer Letter</h5>
+                        <p class="mb-0 small opacity-75">Load the saved offer letter and review it as a PDF</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6"><div class="rounded-3 border bg-light p-3 h-100"><div class="small text-muted mb-1">Job Number</div><div class="fw-semibold">${empty fn:trim(job_number) ? '--' : fn:escapeXml(fn:trim(job_number))}</div></div></div>
+                    <div class="col-md-6"><div class="rounded-3 border bg-light p-3 h-100"><div class="small text-muted mb-1">Case Number</div><div class="fw-semibold">${empty fn:trim(case_number) ? '--' : fn:escapeXml(fn:trim(case_number))}</div></div></div>
+                </div>
+                <p class="mb-2 text-muted">The most recently saved offer letter content for this job will be used.</p>
+                <div id="review_offer_letter_status" class="small text-muted" role="status">Loading saved offer letter content…</div>
+            </div>
+            <div class="modal-footer border-0 bg-light px-4 py-3">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="btn_review_generate_offer_letter" disabled>
+                    <i class="fas fa-file-pdf me-2"></i>Generate Offer Letter
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+</c:if>
+
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'rlc_consideration_and_decision'}">
+<div class="modal fade modal-blur effect-scale" id="rlc_consideration_and_decision" tabindex="-1"
+     aria-labelledby="rlcConsiderationAndDecisionLabel" aria-hidden="true" data-bs-backdrop="static"
+     data-job-number="${fn:escapeXml(job_number)}">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-0 text-white p-4" style="background:linear-gradient(120deg,#155e49,#218466)">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white bg-opacity-10" style="width:48px;height:48px">
+                        <i class="fas fa-gavel text-success fs-4"></i>
+                    </span>
+                    <div>
+                        <h5 class="modal-title text-white mb-1" id="rlcConsiderationAndDecisionLabel">RLC Consideration and Decision</h5>
+                        <p class="mb-0 small text-white-50">Meeting decision recorded for this application</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 bg-light bg-opacity-50">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6"><div class="bg-white border rounded-3 p-3 h-100"><div class="small text-muted mb-1">Job Number</div><div class="fw-semibold" id="rlcDecisionJobNumber">${empty fn:trim(job_number) ? '--' : fn:trim(job_number)}</div></div></div>
+                    <div class="col-md-6"><div class="bg-white border rounded-3 p-3 h-100"><div class="small text-muted mb-1">Decision</div><div class="fw-semibold" id="rlcDecisionStatus">--</div></div></div>
+                    <div class="col-md-6"><div class="bg-white border rounded-3 p-3 h-100"><div class="small text-muted mb-1">Decision By</div><div class="fw-semibold" id="rlcDecisionMadeBy">--</div></div></div>
+                    <div class="col-md-6"><div class="bg-white border rounded-3 p-3 h-100"><div class="small text-muted mb-1">Decision Date</div><div class="fw-semibold" id="rlcDecisionDate">--</div></div></div>
+                </div>
+                <div class="bg-white border rounded-3 p-3">
+                    <div class="small text-muted fw-semibold mb-2">Decision Note</div>
+                    <div class="text-dark text-break" id="rlcDecisionNote" style="white-space:pre-wrap">--</div>
+                </div>
+                <div class="small text-muted mt-3" id="rlcDecisionLoadStatus" role="status" aria-live="polite"></div>
+            </div>
+            <div class="modal-footer bg-white border-top">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><i class="fas fa-times me-1"></i>Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+</c:if>
+
 <c:if test="${empty short_review_modal_id or short_review_modal_id == 'recommend_lease_document_rlo'}">
 <div class="modal fade modal-blur effect-scale" id="recommend_lease_document_rlo" tabindex="-1"
 	role="dialog" aria-labelledby="recommend_lease_document_rlo_label" aria-hidden="true"
@@ -6023,5 +6169,321 @@
             </div>
         </div>
     </div>
+</div>
+</c:if>
+
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'release_offer_letter_and_record_applicant'}">
+<div class="modal fade effect-scale modal-blur" id="release_offer_letter_and_record_applicant" tabindex="-1" aria-labelledby="collection_details_label" aria-hidden="true" data-bs-backdrop="static" data-short-review-modal="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title text-white" id="collection_details_label">
+          <i class="fas fa-user-check me-2"></i>
+          Enter Details for Collector
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="frmSaveCollectionForOfferLetter" class="needs-validation" novalidate>
+          
+          <!-- Collector's Information Card -->
+          <div class="card mb-4">
+            <div class="card-header bg-primary bg-opacity-10 text-primary">
+              <h6 class="card-title mb-0">
+                <i class="fas fa-id-card me-2"></i>
+                Collector's Information
+              </h6>
+            </div>
+            <div class="card-body">
+              <!-- Collected by -->
+              <div class="row mb-3">
+                <label class="col-md-3 col-form-label fw-medium">
+                  <i class="fas fa-user me-1"></i>
+                  Collected by:
+                </label>
+                <div class="col-md-9">
+                  <div class="input-group">
+                    <span class="input-group-text">
+                      <i class="fas fa-signature"></i>
+                    </span>
+                    <input type="text" 
+                           class="form-control" 
+                           id="col_collected_by_ol" 
+                           required
+                           placeholder="Enter full name of collector">
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter the collector's name
+                  </div>
+                </div>
+              </div>
+              
+              <!-- ID Type -->
+              <div class="row mb-3">
+                <label class="col-md-3 col-form-label fw-medium">
+                  <i class="fas fa-id-card me-1"></i>
+                  ID Type:
+                </label>
+                <div class="col-md-9">
+                  <div class="input-group">
+                    <span class="input-group-text">
+                      <i class="fas fa-passport"></i>
+                    </span>
+                    <select id="col_id_type_ol" 
+                            class="form-select" 
+                            required>
+                      <option value="" selected disabled>Select ID Type</option>
+                      <option value="NATIONAL ID">NATIONAL ID</option>
+                      <option value="PASSPORT">PASSPORT</option>
+                      <option value="DRIVERS LICENSE">DRIVERS LICENSE</option>
+                      <option value="NHIS CARD">NHIS CARD</option>
+                      <option value="VOTERS ID">VOTERS ID</option>
+                      <option value="SSNIT ID CARD">SSNIT ID CARD</option>
+                    </select>
+                  </div>
+                  <div class="invalid-feedback">
+                    Please select an ID type
+                  </div>
+                </div>
+              </div>
+              
+              <!-- ID Number -->
+              <div class="row mb-3">
+                <label class="col-md-3 col-form-label fw-medium">
+                  <i class="fas fa-hashtag me-1"></i>
+                  ID Number:
+                </label>
+                <div class="col-md-9">
+                  <div class="input-group">
+                    <span class="input-group-text">
+                      <i class="fas fa-fingerprint"></i>
+                    </span>
+                    <input type="text" 
+                           class="form-control" 
+                           id="col_id_number_ol" 
+                           required
+                           placeholder="Enter ID number">
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter the ID number
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Phone Number -->
+              <div class="row mb-2">
+                <label class="col-md-3 col-form-label fw-medium">
+                  <i class="fas fa-phone me-1"></i>
+                  Phone Number:
+                </label>
+                <div class="col-md-9">
+                  <div class="input-group">
+                    <span class="input-group-text">
+                      <i class="fas fa-mobile-alt"></i>
+                    </span>
+                    <input type="tel" 
+                           class="form-control" 
+                           id="col_phone_number_ol" 
+                           required
+                           placeholder="Enter phone number">
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter a valid phone number
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Additional Notes -->
+          <div class="mb-4">
+            <label for="collectionNotes" class="form-label fw-medium">
+              <i class="fas fa-sticky-note me-1"></i>
+              Additional Notes (Optional):
+            </label>
+            <textarea class="form-control" 
+                      id="collectionNotes_ol" 
+                      rows="2" 
+                      placeholder="Any additional information about the collection..."></textarea>
+          </div>
+          
+          <!-- Submit Button -->
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg py-3">
+              <i class="fas fa-save me-2"></i>
+              Save Collection Details
+            </button>
+          </div>
+          
+        </form>
+      </div>
+      <div class="modal-footer">
+        <!-- <div class="w-100 d-flex justify-content-between"> -->
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times me-1"></i>
+            Close
+          </button>
+        <!-- </div> -->
+      </div>
+    </div>
+  </div>
+</div>
+</c:if>
+
+<c:if test="${empty short_review_modal_id or short_review_modal_id == 'receive_acceptance_offer_and_record_date'}">
+<div class="modal fade effect-scale modal-blur" id="receive_acceptance_offer_and_record_date" tabindex="-1" aria-labelledby="collection_details_label" aria-hidden="true" data-bs-backdrop="static" data-short-review-modal="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title text-white" id="collection_details_label">
+          <i class="fas fa-user-check me-2"></i>
+          Enter Details for Depositor
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="frmSaveCollectionForOfferLetter" class="needs-validation" novalidate>
+          
+          <!-- Depositor's Information Card -->
+          <div class="card mb-4">
+            <div class="card-header bg-primary bg-opacity-10 text-primary">
+              <h6 class="card-title mb-0">
+                <i class="fas fa-id-card me-2"></i>
+                Depositor's Information
+              </h6>
+            </div>
+            <div class="card-body">
+              <!-- Deposited by -->
+              <div class="row mb-3">
+                <label class="col-md-3 col-form-label fw-medium">
+                  <i class="fas fa-user me-1"></i>
+                  Deposited by:
+                </label>
+                <div class="col-md-9">
+                  <div class="input-group">
+                    <span class="input-group-text">
+                      <i class="fas fa-signature"></i>
+                    </span>
+                    <input type="text" 
+                           class="form-control" 
+                           id="de_deposited_by_ol" 
+                           required
+                           placeholder="Enter full name of depositor">
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter the depositor's name
+                  </div>
+                </div>
+              </div>
+              
+              <!-- ID Type -->
+              <div class="row mb-3">
+                <label class="col-md-3 col-form-label fw-medium">
+                  <i class="fas fa-id-card me-1"></i>
+                  ID Type:
+                </label>
+                <div class="col-md-9">
+                  <div class="input-group">
+                    <span class="input-group-text">
+                      <i class="fas fa-passport"></i>
+                    </span>
+                    <select id="de_id_type_ol" 
+                            class="form-select" 
+                            required>
+                      <option value="" selected disabled>Select ID Type</option>
+                      <option value="NATIONAL ID">NATIONAL ID</option>
+                      <option value="PASSPORT">PASSPORT</option>
+                      <option value="DRIVERS LICENSE">DRIVERS LICENSE</option>
+                      <option value="NHIS CARD">NHIS CARD</option>
+                      <option value="VOTERS ID">VOTERS ID</option>
+                      <option value="SSNIT ID CARD">SSNIT ID CARD</option>
+                    </select>
+                  </div>
+                  <div class="invalid-feedback">
+                    Please select an ID type
+                  </div>
+                </div>
+              </div>
+              
+              <!-- ID Number -->
+              <div class="row mb-3">
+                <label class="col-md-3 col-form-label fw-medium">
+                  <i class="fas fa-hashtag me-1"></i>
+                  ID Number:
+                </label>
+                <div class="col-md-9">
+                  <div class="input-group">
+                    <span class="input-group-text">
+                      <i class="fas fa-fingerprint"></i>
+                    </span>
+                    <input type="text" 
+                           class="form-control" 
+                           id="de_id_number_ol" 
+                           required
+                           placeholder="Enter ID number">
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter the ID number
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Phone Number -->
+              <div class="row mb-2">
+                <label class="col-md-3 col-form-label fw-medium">
+                  <i class="fas fa-phone me-1"></i>
+                  Phone Number:
+                </label>
+                <div class="col-md-9">
+                  <div class="input-group">
+                    <span class="input-group-text">
+                      <i class="fas fa-mobile-alt"></i>
+                    </span>
+                    <input type="tel" 
+                           class="form-control" 
+                           id="de_phone_number_ol" 
+                           required
+                           placeholder="Enter phone number">
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter a valid phone number
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Additional Notes -->
+          <div class="mb-4">
+            <label for="collectionNotes" class="form-label fw-medium">
+              <i class="fas fa-sticky-note me-1"></i>
+              Additional Notes (Optional):
+            </label>
+            <textarea class="form-control" 
+                      id="collectionNotes_ol" 
+                      rows="2" 
+                      placeholder="Any additional information about the collection..."></textarea>
+          </div>
+          
+          <!-- Submit Button -->
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg py-3">
+              <i class="fas fa-save me-2"></i>
+              Save Collection Details
+            </button>
+          </div>
+          
+        </form>
+      </div>
+      <div class="modal-footer">
+        <!-- <div class="w-100 d-flex justify-content-between"> -->
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times me-1"></i>
+            Close
+          </button>
+        <!-- </div> -->
+      </div>
+    </div>
+  </div>
 </div>
 </c:if>

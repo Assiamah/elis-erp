@@ -3466,7 +3466,6 @@ public String get_frrv_jobs_status_json(String web_service_url, String web_servi
 
 	public String add_application_to_rlc_meeting_list(String web_service_url, String web_service_api_key,
 			String case_number)
-
 	{
 		String output = "Data Not Received";
 		try {
@@ -3475,6 +3474,26 @@ public String get_frrv_jobs_status_json(String web_service_url, String web_servi
 					+ "case_management_service/add_application_to_rlc_meeting_list");
 			ClientResponse response = webResource.accept("application/json")
 					.header("x-api-key", web_service_api_key).post(ClientResponse.class, case_number);
+			if (response.getStatus() != 200) {
+				throw new RuntimeException("Failed : HTTP error code : " + response.getStatus());
+			}
+			output = response.getEntity(String.class);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return output;
+	}
+
+	public String update_rlc_meeting_decision(String web_service_url, String web_service_api_key,
+			String decision_request_json) {
+		String output = "Data Not Received";
+		try {
+			Client client = Client.create();
+			WebResource webResource = client.resource(web_service_url
+					+ "case_management_service/update_rlc_meeting_decision");
+			ClientResponse response = webResource.type("application/json").accept("application/json")
+					.header("x-api-key", web_service_api_key)
+					.post(ClientResponse.class, decision_request_json);
 			if (response.getStatus() != 200) {
 				throw new RuntimeException("Failed : HTTP error code : " + response.getStatus());
 			}
@@ -3733,6 +3752,29 @@ public String get_frrv_jobs_status_json(String web_service_url, String web_servi
 			Client client = Client.create();
 			WebResource webResource = client.resource(web_service_url
 					+ "case_management_service/load_save_collection_details_by_job_number");
+			// ClientResponse response =
+			// webResource.accept("text/plain").header("api-key",ws_url_config.get_service_api_key()).post(ClientResponse.class,job_number);
+			ClientResponse response = webResource.accept("application/json")
+					.header("x-api-key", web_service_api_key).post(ClientResponse.class, job_number);
+			if (response.getStatus() != 200) {
+				throw new RuntimeException("Failed : HTTP error code : " + response.getStatus());
+			}
+			output = response.getEntity(String.class);
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+		}
+		return output;
+	}
+
+	public String load_save_collection_details_by_job_number_not_set_as_completed(String web_service_url, String web_service_api_key,
+			String job_number) {
+		String output = "Data Not Received";
+		try {
+			Client client = Client.create();
+			WebResource webResource = client.resource(web_service_url
+					+ "case_management_service/load_save_collection_details_by_job_number_not_set_as_completed");
 			// ClientResponse response =
 			// webResource.accept("text/plain").header("api-key",ws_url_config.get_service_api_key()).post(ClientResponse.class,job_number);
 			ClientResponse response = webResource.accept("application/json")
@@ -4659,6 +4701,26 @@ public String get_frrv_jobs_status_json(String web_service_url, String web_servi
 		}
 		return output;
 
+	}
+
+	public String save_load_lc_compose_notes(String web_service_url, String web_service_api_key, String json_data) {
+		String output = "Data Not Received";
+		try {
+			Client client = Client.create();
+			WebResource webResource = client.resource(
+					web_service_url + "case_management_service/save_load_lc_compose_notes");
+			ClientResponse response = webResource.accept("application/json")
+					.header("x-api-key", web_service_api_key)
+					.header("Content-Type", "application/json")
+					.post(ClientResponse.class, json_data);
+			if (response.getStatus() != 200) {
+				throw new RuntimeException("Failed : HTTP error code : " + response.getStatus());
+			}
+			output = response.getEntity(String.class);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return output;
 	}
 
 	
